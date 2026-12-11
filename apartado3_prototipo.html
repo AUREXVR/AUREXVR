@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apartado 3: Prototipado Tecnológico - AUREX</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <span>⚡ AUREX</span>
+        <span class="badge-vr">VR + AI</span>
+      </a>
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="apartado1_plan_negocio.html">1. Plan Negocio</a></li>
+          <li><a href="apartado2_diseno_web.html">2. Web</a></li>
+          <li><a href="apartado3_prototipo.html" class="active">3. Prototipo</a></li>
+          <li><a href="apartado4_integracion.html">4. Integración</a></li>
+          <li><a href="apartado5_marketing.html">5. Marketing</a></li>
+          <li><a href="apartado6_presentacion.html">6. Presentación</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <div class="page-header">
+      <span class="badge-tag">Actividad 3 del Proyecto</span>
+      <h1 class="page-title">3. Prototipado de la Solución Tecnológica</h1>
+      <p class="page-subtitle">
+        Diseño de interfaz de usuario inmersiva (HUD), modelado del flujo de usuario, pantallas de interacción y resultados del proceso de validación y usabilidad.
+      </p>
+    </div>
+
+    <!-- 3.A DISEÑO DE LA INTERFAZ -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <span class="badge-tag">Arquitectura Visual</span>
+      <h3>🖥️ A. Diseño de la Interfaz HUD (Heads-Up Display)</h3>
+      <p>
+        La interfaz de AUREX ha sido concebida bajo el paradigma de computación espacial para gafas VR y pantallas interactivas. El usuario se sitúa frente a una mesa de trabajo virtual con elementos flotantes de alta legibilidad:
+      </p>
+
+      <div class="grid-3" style="margin-top: 1.5rem;">
+        <div style="background: rgba(30,41,59,0.6); padding: 1.25rem; border-radius: 10px; border-top: 3px solid var(--accent-orange);">
+          <strong style="color: var(--accent-orange);">1. Panel Izquierdo Superior (Precauciones)</strong>
+          <p style="font-size: 0.88rem; margin-top: 0.5rem; color: #cbd5e1;">
+            <strong>Seguridad Previa:</strong> Muestra advertencias críticas antes de manipular el hardware: apagar y desconectar el equipo (220V), descargar la electricidad estática y verificar que el disipador esté frío.
+          </p>
+        </div>
+
+        <div style="background: rgba(30,41,59,0.6); padding: 1.25rem; border-radius: 10px; border-top: 3px solid var(--accent-green);">
+          <strong style="color: var(--accent-green);">2. Panel Central (Placa Base)</strong>
+          <p style="font-size: 0.88rem; margin-top: 0.5rem; color: #cbd5e1;">
+            <strong>Gemelo Digital Interactivo:</strong> Representa la placa base ATX con socket CPU, ranuras RAM, conector <code>CPU_FAN</code>, tornillos, disipador y pasta térmica animada en tiempo real según el paso activo.
+          </p>
+        </div>
+
+        <div style="background: rgba(30,41,59,0.6); padding: 1.25rem; border-radius: 10px; border-top: 3px solid var(--primary);">
+          <strong style="color: var(--primary);">3. Paneles Derechos (Herramientas y Paso)</strong>
+          <p style="font-size: 0.88rem; margin-top: 0.5rem; color: #cbd5e1;">
+            <strong>Herramientas y Siguiente Paso:</strong> El cuadro superior resalta los útiles necesarios (guantes antiestáticos, destornillador PH2, alcohol isopropílico, pasta térmica) y el inferior guía la secuencia de 7 pasos.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLUJO DE USUARIO INTERACTIVO -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <h3>🔄 Flujo de Usuario: Secuencia Exacta de 7 Pasos</h3>
+      <p style="margin-bottom: 1.25rem;">
+        Secuencia interactiva implementada en <a href="prototipo_vr.html" style="color: var(--primary); font-weight: bold;">prototipo_vr.html</a> para el mantenimiento completo de la pasta térmica:
+      </p>
+
+      <div class="grid-3">
+        <!-- FASE DESMONTAJE -->
+        <div style="background: rgba(15,23,42,0.9); border: 1px solid rgba(239,68,68,0.4); border-radius: 10px; padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <strong style="color: var(--accent-red);">Pasos 1 y 2: Desmontaje</strong>
+            <span class="badge-tag" style="background: rgba(239,68,68,0.2); color: var(--accent-red); margin: 0;">Inicio</span>
+          </div>
+          <p style="font-size: 0.88rem; color: #cbd5e1;">
+            <strong>Paso 1:</strong> Desconectar el cable del ventilador/disipador (<code>CPU_FAN</code>).<br>
+            <strong>Paso 2:</strong> Desatornillar el disipador de la placa base en patrón cruzado con destornillador PH2.
+          </p>
+        </div>
+
+        <!-- FASE LIMPIEZA Y APLICACIÓN -->
+        <div style="background: rgba(15,23,42,0.9); border: 1px solid rgba(234,179,8,0.4); border-radius: 10px; padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <strong style="color: var(--accent-orange);">Pasos 3 y 4: Limpieza y Pasta</strong>
+            <span class="badge-tag" style="background: rgba(234,179,8,0.2); color: var(--accent-orange); margin: 0;">Proceso</span>
+          </div>
+          <p style="font-size: 0.88rem; color: #cbd5e1;">
+            <strong>Paso 3:</strong> Limpiar la pasta térmica antigua con alcohol isopropílico.<br>
+            <strong>Paso 4:</strong> Aplicar la nueva pasta térmica en el centro del procesador.
+          </p>
+        </div>
+
+        <!-- FASE MONTAJE Y VERIFICACIÓN -->
+        <div style="background: rgba(15,23,42,0.9); border: 1px solid rgba(34,197,94,0.4); border-radius: 10px; padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <strong style="color: var(--accent-green);">Pasos 5, 6 y 7: Montaje</strong>
+            <span class="badge-tag" style="background: rgba(34,197,94,0.2); color: var(--accent-green); margin: 0;">Resuelto</span>
+          </div>
+          <p style="font-size: 0.88rem; color: #cbd5e1;">
+            <strong>Paso 5:</strong> Volver a colocar el disipador.<br>
+            <strong>Paso 6:</strong> Atornillar firmemente en cruz.<br>
+            <strong>Paso 7:</strong> Conectar de nuevo el cable del ventilador.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.B VALIDACIÓN Y AJUSTES -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <span class="badge-tag">Control de Calidad y UX</span>
+      <h3>🧪 B. Proceso de Validación, Feedback y Ajustes Realizados</h3>
+      
+      <p style="margin-bottom: 1rem;">
+        Se llevaron a cabo sesiones de prueba interna y testeo con estudiantes para recopilar feedback sobre la interfaz y la claridad de las instrucciones.
+      </p>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Área Evaluada</th>
+              <th>Feedback Recibido</th>
+              <th>Ajuste Técnico Implementado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Visibilidad del fallo</strong></td>
+              <td>"Al principio no sabía qué pieza mirar dentro de la placa".</td>
+              <td>Se añadió un hotspot pulsante rojo sobre el componente afectado y una línea láser animada de escaneo.</td>
+            </tr>
+            <tr>
+              <td><strong>Claridad de las acciones</strong></td>
+              <td>"A veces no quedaba claro qué herramienta correspondía a cada paso".</td>
+              <td>Se asoció la lista de herramientas del panel izquierdo directamente con los iconos de acción de cada fase.</td>
+            </tr>
+            <tr>
+              <td><strong>Carga cognitiva</strong></td>
+              <td>"Demasiado texto en una sola pantalla de realidad virtual cansa la vista".</td>
+              <td>Se sintetizó el texto a 2 líneas clave por paso e introdujo feedback por código de color semafórico (rojo ➔ amarillo ➔ verde).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LLAMADA A LA ACCIÓN HACIA APARTADO 4 -->
+    <div class="highlight-box" style="text-align: center; padding: 2rem;">
+      <h3 style="color: var(--primary); margin-bottom: 0.75rem;">¿Quieres experimentar el prototipo en acción?</h3>
+      <p style="margin-bottom: 1.25rem; color: #e2e8f0;">
+        Hemos embebido la simulación interactiva completa de AUREX directamente en la web para que puedas probar el flujo de reparación con tus propias manos.
+      </p>
+      <a href="apartado4_integracion.html" class="btn btn-primary" style="font-size: 1.05rem;">
+        🚀 Ir a la Integración del Prototipo en Vivo (Apartado 4)
+      </a>
+    </div>
+
+    <!-- NAVEGACIÓN ENTRE APARTADOS -->
+    <div class="step-nav">
+      <a href="apartado2_diseno_web.html" class="btn btn-secondary">⬅ Anterior: Apartado 2 (Diseño Web)</a>
+      <a href="apartado4_integracion.html" class="btn btn-primary">Siguiente: Apartado 4 (Integración) ➔</a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="index.html">Inicio</a>
+        <a href="apartado1_plan_negocio.html">1. Plan Negocio</a>
+        <a href="apartado2_diseno_web.html">2. Web</a>
+        <a href="apartado3_prototipo.html">3. Prototipo</a>
+        <a href="apartado4_integracion.html">4. Integración</a>
+        <a href="apartado5_marketing.html">5. Marketing</a>
+        <a href="apartado6_presentacion.html">6. Presentación</a>
+      </div>
+      <p>© 2026 AUREX — Proyecto Práctica 3 realizado por Denis y Jaume</p>
+    </div>
+  </footer>
+
+</body>
+</html>

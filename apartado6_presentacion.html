@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apartado 6: Presentación Final - AUREX</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .speaker-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border-left: 4px solid var(--primary);
+      margin-bottom: 1.25rem;
+    }
+    .slide-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <span>⚡ AUREX</span>
+        <span class="badge-vr">VR + AI</span>
+      </a>
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="apartado1_plan_negocio.html">1. Plan Negocio</a></li>
+          <li><a href="apartado2_diseno_web.html">2. Web</a></li>
+          <li><a href="apartado3_prototipo.html">3. Prototipo</a></li>
+          <li><a href="apartado4_integracion.html">4. Integración</a></li>
+          <li><a href="apartado5_marketing.html">5. Marketing</a></li>
+          <li><a href="apartado6_presentacion.html" class="active">6. Presentación</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <div class="page-header">
+      <span class="badge-tag">Actividad 6 del Proyecto</span>
+      <h1 class="page-title">6. Preparación de la Presentación Final</h1>
+      <p class="page-subtitle">
+        Guion de exposición oral (máximo 20 minutos), distribución equitativa de intervenciones entre Jaume y Denis, estructura de diapositivas y defensa de la viabilidad ante el tribunal.
+      </p>
+    </div>
+
+    <!-- REPARTO DE ROLES Y PARTICIPACIÓN EQUITATIVA -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <span class="badge-tag">Criterio Obligatorio de Evaluación</span>
+      <h3>👥 Participación y Reparto de Intervenciones (50% - 50%)</h3>
+      <p style="margin-bottom: 1.25rem;">
+        Tal y como especifica la guía del trabajo, cada miembro del equipo asume la defensa de sus áreas de especialización:
+      </p>
+
+      <div class="grid-2">
+        <div class="speaker-card" style="border-left-color: var(--primary);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h4 style="color: var(--primary); margin: 0;">🎤 Intervención de JAUME (10 min)</h4>
+            <span class="badge-tag" style="margin: 0;">Investigador & Diseñador</span>
+          </div>
+          <p style="font-size: 0.92rem; color: #cbd5e1; margin-bottom: 0.75rem;">
+            <strong>Áreas que expone:</strong>
+          </p>
+          <ul style="font-size: 0.88rem;">
+            <li>1. Introducción al proyecto AUREX y génesis del problema en el sector.</li>
+            <li>2. La transformación del plan de negocio a la solución digital (arquitectura web).</li>
+            <li>3. Demostración en vivo del prototipo interactivo (explicación de la avería térmica, fases de limpieza y respuesta del HUD).</li>
+            <li>4. Potencial de innovación y experiencia de usuario (UX en Realidad Virtual).</li>
+          </ul>
+        </div>
+
+        <div class="speaker-card" style="border-left-color: var(--accent-green);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h4 style="color: var(--accent-green); margin: 0;">🎤 Intervención de DENIS (10 min)</h4>
+            <span class="badge-tag" style="background: rgba(34,197,94,0.15); color: var(--accent-green); border-color: rgba(34,197,94,0.3); margin: 0;">Analista & Financiero</span>
+          </div>
+          <p style="font-size: 0.92rem; color: #cbd5e1; margin-bottom: 0.75rem;">
+            <strong>Áreas que expone:</strong>
+          </p>
+          <ul style="font-size: 0.88rem;">
+            <li>1. Oportunidades del mercado educativo y normativas europeas de reparación (MOTIVATE XR).</li>
+            <li>2. Análisis de viabilidad técnica y compatibilidad multiplataforma (Meta Quest, PCVR, Desktop).</li>
+            <li>3. Plan financiero: modelo de licencias SaaS para institutos, costes, ingresos y punto de equilibrio.</li>
+            <li>4. Estrategia y resultados de la campaña de marketing digital, canales, calendario de publicaciones y conclusiones.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESCALETA CRONOMETRADA (20 MINUTOS) -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <h3>⏱️ Escaleta Cronometrada Minuto a Minuto (Defensa de 20 min)</h3>
+      
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tiempo</th>
+              <th>Bloque Temático</th>
+              <th>Orador</th>
+              <th>Objetivo Clave</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>00:00 - 03:00</strong></td>
+              <td>Apertura: Presentación de AUREX, dolor de mercado y mensaje clave.</td>
+              <td><span style="color: var(--primary); font-weight: bold;">Jaume</span></td>
+              <td>Captar la atención mostrando el coste real de romper componentes.</td>
+            </tr>
+            <tr>
+              <td><strong>03:00 - 06:30</strong></td>
+              <td>Análisis de mercado, marco europeo y modelo de negocio B2B.</td>
+              <td><span style="color: var(--accent-green); font-weight: bold;">Denis</span></td>
+              <td>Demostrar la oportunidad en los ciclos de FP y la viabilidad económica.</td>
+            </tr>
+            <tr>
+              <td><strong>06:30 - 11:30</strong></td>
+              <td>Demostración en vivo del Prototipo Interactivo y HUD de Realidad Virtual.</td>
+              <td><span style="color: var(--primary); font-weight: bold;">Jaume</span></td>
+              <td>Enseñar el flujo paso a paso de reparación (detección, limpieza y montaje).</td>
+            </tr>
+            <tr>
+              <td><strong>11:30 - 15:30</strong></td>
+              <td>Estrategia de Marketing Digital, guiones multimedia y cronograma.</td>
+              <td><span style="color: var(--accent-green); font-weight: bold;">Denis</span></td>
+              <td>Explicar cómo se captan centros educativos mediante YouTube, LinkedIn e Instagram.</td>
+            </tr>
+            <tr>
+              <td><strong>15:30 - 18:00</strong></td>
+              <td>Viabilidad técnica, hoja de ruta futura y expansión a más dispositivos.</td>
+              <td><span style="color: var(--accent-green); font-weight: bold;">Denis</span></td>
+              <td>Probar la escalabilidad del software para consolas, laptops y electrodomésticos.</td>
+            </tr>
+            <tr>
+              <td><strong>18:00 - 20:00</strong></td>
+              <td>Conclusiones finales, lecciones aprendidas y turno de preguntas.</td>
+              <td><strong>Ambos</strong></td>
+              <td>Cierre contundente y respuesta a dudas del profesor/evaluador.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ESTRUCTURA DE DIAPOSITIVAS Y PUNTOS CLAVE -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <span class="badge-tag">Material de Apoyo Visual</span>
+      <h3>📑 Esquema de Diapositivas para la Presentación</h3>
+      <p style="margin-bottom: 1rem;">
+        Estructura recomendada para montar en PowerPoint, Canva o Gamma:
+      </p>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 1: Portada y Presentación</strong>
+          <span style="color: var(--primary); font-size: 0.85rem;">Orador: Jaume</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Logo de AUREX, subtítulo <em>"Aprèn, Repara, Avança"</em>, nombres de Jaume y Denis y módulo académico.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 2: El Problema de la Reparación Tradicional</strong>
+          <span style="color: var(--primary); font-size: 0.85rem;">Orador: Jaume</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Miedo a romper piezas caras, tutoriales 2D insuficientes y elevado coste de materiales para institutos de FP.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 3: Nuestra Solución Innovadora (AUREX)</strong>
+          <span style="color: var(--primary); font-size: 0.85rem;">Orador: Jaume</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Plataforma de realidad virtual que simula averías con asistencia inteligente en tiempo real y cero riesgo físico.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 4: Análisis de Mercado y Demanda</strong>
+          <span style="color: var(--accent-green); font-size: 0.85rem;">Orador: Denis</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Centros de FP, talleres y particulares; alineación con el programa europeo MOTIVATE XR y derecho a reparar.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 5 & 6: Demostración del Prototipo y HUD</strong>
+          <span style="color: var(--primary); font-size: 0.85rem;">Orador: Jaume</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Transición a la web/visor en vivo. Demostración interactiva de los 7 pasos del cambio de pasta térmica.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 7: Campaña de Marketing Digital</strong>
+          <span style="color: var(--accent-green); font-size: 0.85rem;">Orador: Denis</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Estrategia multicanal (YouTube, LinkedIn, Instagram), guion de vídeo y cronograma de captación en 4 semanas.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 8: Viabilidad Financiera y Plan de Implementación</strong>
+          <span style="color: var(--accent-green); font-size: 0.85rem;">Orador: Denis</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Modelo de suscripción SaaS anual (600€/centro), curva de amortización y fases de desarrollo M1 a M12.</p>
+      </div>
+
+      <div class="slide-box">
+        <div class="slide-header">
+          <strong style="color: #fff;">Slide 9 & 10: Conclusiones y Ronda de Preguntas</strong>
+          <span style="color: #fff; font-size: 0.85rem;">Oradores: Jaume y Denis</span>
+        </div>
+        <p style="font-size: 0.88rem; color: #cbd5e1;">Agradecimiento al tribunal, síntesis del aprendizaje y apertura de la sesión de preguntas y respuestas.</p>
+      </div>
+    </div>
+
+    <!-- PREGUNTAS PREPARADAS DEL TRIBUNAL -->
+    <div class="highlight-box">
+      <h4>💡 Pregunta Clave del Evaluador Anticipada:</h4>
+      <p style="color: #fff; margin-bottom: 0.5rem;">
+        <em>"¿Qué pasa si un centro educativo no dispone del presupuesto para comprar gafas de realidad virtual?"</em>
+      </p>
+      <p style="color: #cbd5e1; font-size: 0.92rem;">
+        <strong>Respuesta preparada por Denis:</strong> AUREX está desarrollado bajo estándares WebXR e híbridos, lo que permite ejecutar el simulador interactivo tanto en visores inmersivos como en ordenadores convencionales de aula mediante ratón y teclado, asegurando inclusión total independientemente del equipamiento del centro.
+      </p>
+    </div>
+
+    <!-- NAVEGACIÓN ENTRE APARTADOS -->
+    <div class="step-nav">
+      <a href="apartado5_marketing.html" class="btn btn-secondary">⬅ Anterior: Apartado 5 (Marketing)</a>
+      <a href="index.html" class="btn btn-primary">Volver al Inicio del Proyecto ➔</a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="index.html">Inicio</a>
+        <a href="apartado1_plan_negocio.html">1. Plan Negocio</a>
+        <a href="apartado2_diseno_web.html">2. Web</a>
+        <a href="apartado3_prototipo.html">3. Prototipo</a>
+        <a href="apartado4_integracion.html">4. Integración</a>
+        <a href="apartado5_marketing.html">5. Marketing</a>
+        <a href="apartado6_presentacion.html">6. Presentación</a>
+      </div>
+      <p>© 2026 AUREX — Proyecto Práctica 3 realizado por Denis y Jaume</p>
+    </div>
+  </footer>
+
+</body>
+</html>

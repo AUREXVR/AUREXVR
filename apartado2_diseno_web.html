@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apartado 2: Diseño y Desarrollo Web - AUREX</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .sub-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .sub-section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .step-number {
+      background: var(--primary);
+      color: #050814;
+      font-weight: 800;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <span>⚡ AUREX</span>
+        <span class="badge-vr">VR + AI</span>
+      </a>
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="apartado1_plan_negocio.html">1. Plan Negocio</a></li>
+          <li><a href="apartado2_diseno_web.html" class="active">2. Web</a></li>
+          <li><a href="apartado3_prototipo.html">3. Prototipo</a></li>
+          <li><a href="apartado4_integracion.html">4. Integración</a></li>
+          <li><a href="apartado5_marketing.html">5. Marketing</a></li>
+          <li><a href="apartado6_presentacion.html">6. Presentación</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <div class="page-header">
+      <span class="badge-tag">Actividad 2 del Proyecto</span>
+      <h1 class="page-title">2. Diseño y Desarrollo de la Página Web</h1>
+      <p class="page-subtitle">
+        Estructura completa y contenidos desarrollados para las 5 secciones obligatorias de la plataforma web corporativa de AUREX, asegurando navegación intuitiva y experiencia inmersiva.
+      </p>
+    </div>
+
+    <!-- MAPA DEL SITIO / ESTRUCTURA -->
+    <div class="card" style="margin-bottom: 2.5rem; background: rgba(14, 165, 233, 0.05);">
+      <h3 style="color: var(--primary);">🗺️ Arquitectura de la Información (Esquema Oficial)</h3>
+      <p>La web se compone de 5 bloques funcionales interconectados:</p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+        <span class="badge-tag">1. Inicio</span>
+        <span class="badge-tag">2. Análisis de Mercado</span>
+        <span class="badge-tag">3. Propuesta de Solución</span>
+        <span class="badge-tag">4. Viabilidad e Implementación</span>
+        <span class="badge-tag">5. Contacto y Consultas</span>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1: INICIO -->
+    <section class="sub-section" id="inicio">
+      <div class="sub-section-header">
+        <div class="step-number">1</div>
+        <h2>Sección: Inicio (Presentación y Mensaje Clave)</h2>
+      </div>
+      <p style="color: #cbd5e1; font-size: 1.05rem; margin-bottom: 1.25rem;">
+        Punto de entrada diseñado para captar inmediatamente la atención de centros de formación y talleres mediante un encabezado de alto impacto visual.
+      </p>
+
+      <div class="grid-2">
+        <div style="background: rgba(30,41,59,0.6); padding: 1.25rem; border-radius: 10px; border-left: 3px solid var(--primary);">
+          <strong style="color: var(--primary);">Eslogan y Propuesta de Valor:</strong>
+          <p style="margin-top: 0.5rem; font-size: 1.1rem; color: #fff; font-weight: bold;">"AUREX: Aprèn, Repara, Avança."</p>
+          <p style="font-size: 0.9rem; margin-top: 0.5rem;">
+            La primera suite de software en Realidad Virtual con asistencia de inteligencia artificial en tiempo real que democratiza el aprendizaje técnico de componentes electrónicos.
+          </p>
+        </div>
+        <div style="background: rgba(30,41,59,0.6); padding: 1.25rem; border-radius: 10px;">
+          <strong style="color: var(--primary);">Elementos Clave Integrados:</strong>
+          <ul style="margin-top: 0.5rem; font-size: 0.9rem;">
+            <li>Botón de llamada a la acción (CTA): <em>"Iniciar Diagnóstico Virtual"</em>.</li>
+            <li>Indicadores de confianza: Cumplimiento de normativas europeas y modo seguro sin riesgos de voltaje.</li>
+            <li>Métricas en vivo: +150 horas de simulación ahorradas y 0 componentes reales dañados.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: ANÁLISIS DE MERCADO -->
+    <section class="sub-section" id="mercado">
+      <div class="sub-section-header">
+        <div class="step-number">2</div>
+        <h2>Sección: Análisis de Mercado (Necesidades y Oportunidades)</h2>
+      </div>
+      <p style="color: #cbd5e1; margin-bottom: 1.25rem;">
+        Resumen cuantitativo y cualitativo de la oportunidad detectada en el sector de la educación técnica y el servicio de soporte.
+      </p>
+
+      <div class="grid-3">
+        <div class="card" style="margin: 0;">
+          <h4 style="color: var(--primary);">🏫 Centros de FP e Institutos</h4>
+          <p style="font-size: 0.9rem;">Los ciclos formativos de Sistemas Microinformáticos y Redes (SMR) y Desarrollo de Aplicaciones Multiplataforma (DAM) necesitan simuladores para que grupos de 30 alumnos practiquen simultáneamente sin adquirir 30 PCs reales.</p>
+        </div>
+        <div class="card" style="margin: 0;">
+          <h4 style="color: var(--primary);">🔧 Talleres de Reparación</h4>
+          <p style="font-size: 0.9rem;">Permite cualificar a nuevos técnicos en averías complejas (reballing, sustitución de soldaduras BGA o pasta térmica) y explicar de forma visual al cliente final qué componente se va a sustituir.</p>
+        </div>
+        <div class="card" style="margin: 0;">
+          <h4 style="color: var(--primary);">🇪🇺 Marco Europeo de Apoyo</h4>
+          <p style="font-size: 0.9rem;">Alineado con iniciativas como el proyecto europeo <em>MOTIVATE XR</em> y las políticas de la Comisión Europea que subvencionan la transición hacia tecnologías inmersivas y el derecho a reparar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: PROPUESTA DE SOLUCIÓN -->
+    <section class="sub-section" id="solucion">
+      <div class="sub-section-header">
+        <div class="step-number">3</div>
+        <h2>Sección: Propuesta de Solución (Producto, Diferencial y Prototipo)</h2>
+      </div>
+      <p style="color: #cbd5e1; margin-bottom: 1.25rem;">
+        AUREX no es un simple visor 3D, sino un entorno integrado de diagnóstico y entrenamiento paso a paso con tres pilares funcionales:
+      </p>
+
+      <div class="grid-3" style="margin-bottom: 1.5rem;">
+        <div style="background: rgba(30,41,59,0.5); padding: 1.25rem; border-radius: 10px;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🔍</div>
+          <strong style="color: #fff;">1. Escáner Inteligente con IA</strong>
+          <p style="font-size: 0.88rem; margin-top: 0.4rem;">Reconocimiento instantáneo de componentes: placas base, zócalos de CPU, módulos RAM y pistas térmicas defectuosas.</p>
+        </div>
+        <div style="background: rgba(30,41,59,0.5); padding: 1.25rem; border-radius: 10px;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">👓</div>
+          <strong style="color: #fff;">2. HUD Inmersivo de Seguridad</strong>
+          <p style="font-size: 0.88rem; margin-top: 0.4rem;">Alertas visuales previas a cada paso: desconexión de energía (220V), uso de pulsera antiestática y herramientas exactas necesarias.</p>
+        </div>
+        <div style="background: rgba(30,41,59,0.5); padding: 1.25rem; border-radius: 10px;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🎮</div>
+          <strong style="color: #fff;">3. Flujo Guiado Interactivo</strong>
+          <p style="font-size: 0.88rem; margin-top: 0.4rem;">Pasos secuenciales interactivos: desatornillado, limpieza con alcohol isopropílico, dosificación de pasta y montaje final.</p>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <h4>🔗 Acceso al Prototipo Operativo</h4>
+        <p>Hemos integrado el simulador en vivo directamente en la plataforma. Puedes probar la interacción en el <a href="apartado4_integracion.html" style="color: var(--primary); font-weight: bold; text-decoration: underline;">Apartado 4 de Integración</a>.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: VIABILIDAD Y PLAN DE IMPLEMENTACIÓN -->
+    <section class="sub-section" id="viabilidad">
+      <div class="sub-section-header">
+        <div class="step-number">4</div>
+        <h2>Sección: Viabilidad y Plan de Implementación</h2>
+      </div>
+      <p style="color: #cbd5e1; margin-bottom: 1.25rem;">
+        Evaluación de la factibilidad tecnológica, el modelo de ingresos B2B y las fases de desarrollo calendarizadas:
+      </p>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Área</th>
+              <th>Análisis y Estrategia AUREX</th>
+              <th>Impacto / Mitigación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Viabilidad Técnica</strong></td>
+              <td>Desarrollo multiplataforma compatible con Meta Quest 2/3, PICO 4 y modo híbrido Desktop PC (WebXR).</td>
+              <td>Garantiza que cualquier centro sin gafas VR pueda usar la versión PC en monitor.</td>
+            </tr>
+            <tr>
+              <td><strong>Viabilidad Financiera</strong></td>
+              <td>Modelo SaaS de licencias educativas anuales (600€/año por centro con hasta 50 usuarios simultáneos).</td>
+              <td>Punto de equilibrio (Break-even) previsto en el mes 14 con 18 centros suscritos.</td>
+            </tr>
+            <tr>
+              <td><strong>Plan de Implementación</strong></td>
+              <td>
+                • <strong>Fase 1 (M1-M3):</strong> Prototipo funcional y testeo en 2 institutos piloto.<br>
+                • <strong>Fase 2 (M4-M6):</strong> Incorporación de modelos para portátiles y consolas.<br>
+                • <strong>Fase 3 (M7-M12):</strong> Comercialización a nivel nacional y versión profesional para talleres.
+              </td>
+              <td>Crecimiento escalonado con bajo riesgo financiero inicial.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: CONTACTO E INFORMACIÓN ADICIONAL -->
+    <section class="sub-section" id="contacto">
+      <div class="sub-section-header">
+        <div class="step-number">5</div>
+        <h2>Sección: Contacto y Formulario de Feedback</h2>
+      </div>
+      <p style="color: #cbd5e1; margin-bottom: 1.5rem;">
+        Canal de comunicación para recibir retroalimentación de usuarios, concertar demostraciones para centros formativos o resolver consultas comerciales.
+      </p>
+
+      <div class="grid-2">
+        <div class="card" style="margin: 0;">
+          <h4 style="color: var(--primary); margin-bottom: 1rem;">📬 Envíanos tus comentarios o solicitud de Demo</h4>
+          <form class="contact-form" onsubmit="event.preventDefault(); document.getElementById('form-status').style.display='block';">
+            <div class="form-group">
+              <label for="name">Nombre y Apellidos:</label>
+              <input type="text" id="name" class="form-control" placeholder="Ej: Maria García" required>
+            </div>
+            <div class="form-group">
+              <label for="entity">Centro Educativo / Taller / Particular:</label>
+              <input type="text" id="entity" class="form-control" placeholder="Ej: IES Tecnológico" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Correo Electrónico:</label>
+              <input type="email" id="email" class="form-control" placeholder="nombre@ejemplo.com" required>
+            </div>
+            <div class="form-group">
+              <label for="msg">Mensaje o Feedback del Prototipo:</label>
+              <textarea id="msg" rows="4" class="form-control" placeholder="¿Qué componentes te gustaría ver simulados en AUREX?" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">✉️ Enviar Consulta</button>
+            <div id="form-status" style="display: none; color: var(--accent-green); font-size: 0.9rem; margin-top: 0.5rem;">
+              ✓ ¡Mensaje registrado con éxito! Nos pondremos en contacto en menos de 24 horas.
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h4 style="color: var(--primary); margin-bottom: 1rem;">📍 Sede y Atención del Proyecto</h4>
+            <p><strong>Ubicación:</strong> Valencia / Castelló — Proyecto Universitario Emprendedor</p>
+            <p><strong>Coordinación:</strong> Jaume & Denis</p>
+            <p><strong>Email directo:</strong> contacto@aurex-vr.com</p>
+            <p><strong>Horario de soporte:</strong> Lunes a Viernes, 9:00 - 18:00</p>
+          </div>
+          <div class="highlight-box" style="margin-bottom: 0;">
+            <p style="font-size: 0.85rem;">
+              <strong>Nota técnica de desarrollo:</strong> Diseñado con HTML5 semántico, CSS3 Flexbox/Grid y JavaScript nativo sin dependencias externas pesadas para máxima velocidad de carga.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN ENTRE APARTADOS -->
+    <div class="step-nav">
+      <a href="apartado1_plan_negocio.html" class="btn btn-secondary">⬅ Anterior: Apartado 1 (Plan Negocio)</a>
+      <a href="apartado3_prototipo.html" class="btn btn-primary">Siguiente: Apartado 3 (Prototipado) ➔</a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="index.html">Inicio</a>
+        <a href="apartado1_plan_negocio.html">1. Plan Negocio</a>
+        <a href="apartado2_diseno_web.html">2. Web</a>
+        <a href="apartado3_prototipo.html">3. Prototipo</a>
+        <a href="apartado4_integracion.html">4. Integración</a>
+        <a href="apartado5_marketing.html">5. Marketing</a>
+        <a href="apartado6_presentacion.html">6. Presentación</a>
+      </div>
+      <p>© 2026 AUREX — Proyecto Práctica 3 realizado por Denis y Jaume</p>
+    </div>
+  </footer>
+
+</body>
+</html>

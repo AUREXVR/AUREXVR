@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REPARA VR - Software de Asistencia con IA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #050814;
+            color: #e0f2fe;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vr-viewport {
+            position: relative;
+            flex: 1;
+            background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hud-overlay {
+            position: absolute;
+            inset: 0;
+            border: 2px solid rgba(56, 189, 248, 0.2);
+            border-radius: 40px;
+            margin: 15px;
+            pointer-events: none;
+            box-shadow: inset 0 0 50px rgba(14, 165, 233, 0.15);
+        }
+
+        .hud-grid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .target-device {
+            position: relative;
+            width: 480px;
+            height: 320px;
+            background: #1e293b;
+            border: 3px solid #38bdf8;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #38bdf8;
+            box-shadow: 0 0 15px #0284c7, 0 0 25px #38bdf8;
+            animation: scan 3s infinite ease-in-out;
+            z-index: 5;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0.8; }
+            50% { top: 98%; opacity: 1; }
+            100% { top: 0%; opacity: 0.8; }
+        }
+
+        .hotspot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ef4444;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .vr-panel {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            max-width: 320px;
+        }
+
+        .panel-left { left: 40px; top: 60px; }
+        .panel-right { right: 40px; top: 60px; }
+        .panel-bottom {
+            bottom: 30px;
+            width: 600px;
+            max-width: 90%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h2 {
+            color: #38bdf8;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        ul { list-style: none; font-size: 0.9rem; }
+        li { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+        .badge {
+            background: #0284c7;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .badge-warning { background: #eab308; color: #000; }
+
+        .btn-vr {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: white;
+            border: 1px solid #38bdf8;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .btn-vr:hover {
+            background: #38bdf8;
+            color: #0f172a;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+        }
+
+        .ai-status {
+            position: absolute;
+            top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 0.85rem;
+        }
+
+        .ai-dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .motherboard {
+            width: 85%;
+            height: 75%;
+            background: #064e3b;
+            border-radius: 6px;
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 15px;
+        }
+
+        .chip {
+            background: #1e293b;
+            border: 1px solid #64748b;
+            border-radius: 4px;
+        }
+
+        .chip-cpu {
+            grid-column: span 2;
+            grid-row: span 2;
+            background: #334155;
+            border: 2px solid #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        /* Capas animadas dentro del componente central */
+        .thermal-paste {
+            width: 40px;
+            height: 40px;
+            background: #78716c;
+            border-radius: 50%;
+            margin-top: 6px;
+            opacity: 0.8;
+            transition: all 0.5s ease;
+        }
+
+        .status-badge {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: #ef4444;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vr-viewport">
+        <div class="hud-grid"></div>
+        <div class="hud-overlay"></div>
+
+        <div class="ai-status">
+            <div class="ai-dot"></div>
+            <span>REPARA AI v2.4 — Diagnóstico en tiempo real</span>
+        </div>
+
+        <div class="vr-panel panel-left">
+            <h2><span class="badge badge-warning">!</span> Seguridad</h2>
+            <ul>
+                <li>⚠️ Desconectar la corriente (220V)</li>
+                <li>⚡ Usar pulsera antiestática</li>
+            </ul>
+            <br>
+            <h2>🧰 Herramientas</h2>
+            <ul>
+                <li>🔧 Destornillador PH0</li>
+                <li>🧼 Alcohol Isopropílico</li>
+                <li>🧪 Pasta térmica</li>
+            </ul>
+        </div>
+
+        <!-- Componente central interactivo -->
+        <div class="target-device" id="device">
+            <div class="scanner-line"></div>
+            <div class="motherboard">
+                <div class="chip"></div>
+                <div class="chip"></div>
+                <div class="chip-cpu" id="cpu">
+                    <span>CPU / GPU</span>
+                    <div class="thermal-paste" id="paste"></div>
+                    <span class="status-badge" id="status-text">Fallo: Pasta Degradada</span>
+                    <div class="hotspot" id="hotspot" style="top: -10px; right: -10px;"></div>
+                </div>
+                <div class="chip"></div>
+                <div class="chip"></div>
+            </div>
+        </div>
+
+        <div class="vr-panel panel-right">
+            <h2>📋 Paso a Paso Guiado</h2>
+            <div id="step-content">
+                <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Paso 1 de 3</p>
+                <p><strong>Avería detectada:</strong> Sobrecalentamiento por pasta térmica seca.</p>
+                <br>
+                <p style="font-size: 0.9rem;">👉 <strong>Acción:</strong> Retira los tornillos de sujeción para liberar el disipador.</p>
+            </div>
+        </div>
+
+        <div class="vr-panel panel-bottom">
+            <div>
+                <p style="font-size: 0.8rem; color: #94a3b8;">Dispositivo identificado:</p>
+                <p style="font-size: 1rem; font-weight: bold; color: #38bdf8;">Placa Base de Ordenador</p>
+            </div>
+            <button class="btn-vr" onclick="nextStep()">Siguiente Paso ➔</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+
+        function nextStep() {
+            currentStep = (currentStep % 3) + 1;
+            
+            const stepContent = document.getElementById('step-content');
+            const cpu = document.getElementById('cpu');
+            const paste = document.getElementById('paste');
+            const statusText = document.getElementById('status-text');
+            const hotspot = document.getElementById('hotspot');
+
+            if (currentStep === 1) {
+                stepContent.innerHTML = `
+                    <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Paso 1 de 3</p>
+                    <p><strong>Avería detectada:</strong> Sobrecalentamiento por pasta térmica seca.</p>
+                    <br>
+                    <p style="font-size: 0.9rem;">👉 <strong>Acción:</strong> Retira los tornillos de sujeción para liberar el disipador.</p>
+                `;
+                cpu.style.borderColor = "#ef4444";
+                cpu.style.boxShadow = "0 0 12px rgba(239, 68, 68, 0.6)";
+                paste.style.background = "#78716c";
+                paste.style.opacity = "0.8";
+                paste.style.transform = "scale(1)";
+                statusText.innerText = "Fallo: Pasta Degradada";
+                statusText.style.color = "#ef4444";
+                hotspot.style.display = "block";
+            } else if (currentStep === 2) {
+                stepContent.innerHTML = `
+                    <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Paso 2 de 3</p>
+                    <p><strong>Limpieza del componente:</strong></p>
+                    <br>
+                    <p style="font-size: 0.9rem;">👉 <strong>Acción:</strong> Usa el alcohol isopropílico para retirar la pasta antigua sobrante de la CPU.</p>
+                `;
+                cpu.style.borderColor = "#eab308";
+                cpu.style.boxShadow = "0 0 12px rgba(234, 179, 8, 0.6)";
+                paste.style.opacity = "0.1";
+                statusText.innerText = "Limpiando superficie...";
+                statusText.style.color = "#eab308";
+                hotspot.style.display = "none";
+            } else if (currentStep === 3) {
+                stepContent.innerHTML = `
+                    <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Paso 3 de 3</p>
+                    <p><strong>Aplicación y ensamblaje:</strong></p>
+                    <br>
+                    <p style="font-size: 0.9rem;">👉 <strong>Acción:</strong> Aplica una gota de pasta térmica nueva y vuelve a montar el disipador.</p>
+                `;
+                cpu.style.borderColor = "#22c55e";
+                cpu.style.boxShadow = "0 0 15px rgba(34, 197, 94, 0.8)";
+                paste.style.background = "#38bdf8";
+                paste.style.opacity = "1";
+                paste.style.transform = "scale(0.6)";
+                statusText.innerText = "Componente Optimizado";
+                statusText.style.color = "#22c55e";
+                hotspot.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

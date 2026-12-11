@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apartado 4: Integración Web y Prototipo - AUREX</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <span>⚡ AUREX</span>
+        <span class="badge-vr">VR + AI</span>
+      </a>
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="apartado1_plan_negocio.html">1. Plan Negocio</a></li>
+          <li><a href="apartado2_diseno_web.html">2. Web</a></li>
+          <li><a href="apartado3_prototipo.html">3. Prototipo</a></li>
+          <li><a href="apartado4_integracion.html" class="active">4. Integración</a></li>
+          <li><a href="apartado5_marketing.html">5. Marketing</a></li>
+          <li><a href="apartado6_presentacion.html">6. Presentación</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <div class="page-header">
+      <span class="badge-tag">Actividad 4 del Proyecto</span>
+      <h1 class="page-title">4. Integración de la Página Web y el Prototipo</h1>
+      <p class="page-subtitle">
+        Conexión directa entre la plataforma corporativa y el simulador de realidad virtual con IA. Interactúa con el prototipo embebido en vivo o ábrelo en ventana completa.
+      </p>
+    </div>
+
+    <!-- BOTONES DE ACCIÓN DIRECTA -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h3 style="color: #fff; margin-bottom: 0.25rem;">🕹️ Simulador VR 3D / WebXR (AUREX Interactive Workbench)</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Interactúa directamente en el espacio 3D: selecciona herramientas en el inventario y realiza los 7 pasos sobre la placa base.</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="prototipo_vr.html" target="_blank" class="btn btn-primary">⛶ Abrir Simulador VR (Pantalla Completa)</a>
+        <a href="REPARA1.html" target="_blank" class="btn btn-secondary">🧪 Versión Anterior (REPARA1)</a>
+        <button onclick="document.getElementById('vr-frame').contentWindow.location.reload();" class="btn btn-secondary">🔄 Reiniciar Simulación</button>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR DEL PROTOTIPO EMBEBIDO (IFRAME FUNCIONAL) -->
+    <div class="prototype-container">
+      <iframe id="vr-frame" src="prototipo_vr.html" title="Prototipo Interactivo AUREX VR"></iframe>
+    </div>
+
+    <!-- ELEMENTOS Y COHERENCIA -->
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge-tag">Coherencia Visual y Funcional</span>
+        <h3>🎨 Identidad y Coherencia de Diseño</h3>
+        <p>El diseño de la web y el prototipo mantienen una perfecta unidad visual:</p>
+        <ul>
+          <li><strong>Paleta cromática unificada:</strong> Fondo Dark Navy (<code>#030712</code>), paneles HUD translúcidos con <code>backdrop-filter</code> y acentos Azul Cian (<code>#38bdf8</code>).</li>
+          <li><strong>Misma propuesta de valor:</strong> La web promete aprendizaje seguro sin rotura de piezas, y el prototipo muestra precauciones ESD y guía visual sobre la placa base.</li>
+          <li><strong>Tipografía tecnológica:</strong> Sistema tipográfico limpio y sin serifa enfocado en la legibilidad bajo entornos de realidad extendida (XR).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge-tag">Recursos y Despliegue Web</span>
+        <h3>📐 Archivos HTML Listos para Servidor</h3>
+        <p>Documentación técnica y estructura modular preparada para subir a cualquier hosting:</p>
+        <ul>
+          <li><strong>Interfaz VR Principal:</strong> Archivo autónomo <a href="prototipo_vr.html" style="color: var(--primary); font-weight: bold;">prototipo_vr.html</a> con CSS interno, diagrama interactivo de placa base y JS de 7 pasos.</li>
+          <li><strong>Prototipo Inicial Conservado:</strong> Acceso directo al primer boceto <a href="REPARA1.html" style="color: var(--primary); font-weight: bold;">REPARA1.html</a> para mostrar la evolución del proyecto.</li>
+          <li><strong>Rutas 100% Relativas:</strong> Todos los enlaces entre <code>index.html</code>, los 6 apartados y el simulador funcionan directamente en Apache, Nginx, GitHub Pages o Netlify.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXPLICACIÓN DETALLADA DE LA SESIÓN DE REPARACIÓN -->
+    <div class="card" style="margin-top: 1rem;">
+      <h3>📋 Secuencia Completa de 7 Pasos en el Simulador</h3>
+      <div class="grid-3" style="margin-top: 1rem;">
+        <div>
+          <strong style="color: var(--accent-red);">Pasos 1 y 2: Desmontaje Seguro</strong>
+          <p style="font-size: 0.88rem; color: #cbd5e1; margin-top: 0.35rem;">
+            Desconexión del cable <code>CPU_FAN</code> con guantes antiestáticos y retirada en cruz de los 4 tornillos del disipador con el destornillador PH2.
+          </p>
+        </div>
+        <div>
+          <strong style="color: var(--accent-orange);">Pasos 3 y 4: Limpieza y Pasta Nueva</strong>
+          <p style="font-size: 0.88rem; color: #cbd5e1; margin-top: 0.35rem;">
+            Retirada del disipador, limpieza de la pasta seca con alcohol isopropílico y aplicación de una gota de pasta térmica nueva en el centro de la CPU.
+          </p>
+        </div>
+        <div>
+          <strong style="color: var(--accent-green);">Pasos 5, 6 y 7: Montaje y Verificación</strong>
+          <p style="font-size: 0.88rem; color: #cbd5e1; margin-top: 0.35rem;">
+            Colocación vertical del disipador, atornillado firme en diagonal y reconexión del cable del ventilador hasta bajar la temperatura a 52 °C.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN ENTRE APARTADOS -->
+    <div class="step-nav">
+      <a href="apartado3_prototipo.html" class="btn btn-secondary">⬅ Anterior: Apartado 3 (Prototipo)</a>
+      <a href="apartado5_marketing.html" class="btn btn-primary">Siguiente: Apartado 5 (Marketing) ➔</a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="index.html">Inicio</a>
+        <a href="apartado1_plan_negocio.html">1. Plan Negocio</a>
+        <a href="apartado2_diseno_web.html">2. Web</a>
+        <a href="apartado3_prototipo.html">3. Prototipo</a>
+        <a href="apartado4_integracion.html">4. Integración</a>
+        <a href="apartado5_marketing.html">5. Marketing</a>
+        <a href="apartado6_presentacion.html">6. Presentación</a>
+      </div>
+      <p>© 2026 AUREX — Proyecto Práctica 3 realizado por Denis y Jaume</p>
+    </div>
+  </footer>
+
+</body>
+</html>

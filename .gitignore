@@ -1,0 +1,7 @@
+# Documentos de trabajo locales (no necesarios para la web)
+*.pdf
+
+# Archivos temporales de sistema
+.DS_Store
+Thumbs.db
+desktop.ini

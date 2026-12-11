@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUREX VR — Simulador de Operario en Realidad Mixta</title>
+  <style>
+    :root {
+      --hud-glass: rgba(8, 22, 48, 0.56);
+      --hud-glass-strong: rgba(6, 18, 40, 0.78);
+      --hud-border: rgba(56, 189, 248, 0.55);
+      --cyan: #38bdf8;
+      --cyan-bright: #7dd3fc;
+      --amber: #fbbf24;
+      --green: #4ade80;
+      --red: #f87171;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1120;
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Marco curvo luminoso de gafas VR/AR AUREX */
+    .visor-bezel {
+      position: fixed;
+      inset: 8px;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 36px;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      box-shadow:
+        inset 0 0 85px rgba(2, 132, 199, 0.22),
+        inset 0 0 18px rgba(56, 189, 248, 0.2),
+        0 0 30px rgba(2, 6, 23, 0.9);
+    }
+
+    /* Capa HUD principal */
+    .hud-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 18px 24px;
+      display: grid;
+      grid-template-columns: 315px 1fr 315px;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+
+    .hud-interactive {
+      pointer-events: auto;
+    }
+
+    /* Logo superior izquierdo + batería/estado superior derecho */
+    .hud-brand-corner {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+
+    .aurex-logo-mark {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85));
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+    }
+
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--cyan-bright);
+      letter-spacing: 0.5px;
+    }
+
+    .hud-top-center {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-status-corner {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .visor-chip {
+      background: var(--hud-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hud-border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.45);
+    }
+
+    .btn-top {
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-top:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--cyan-bright);
+      color: #fff;
+    }
+
+    /* Tarjetas HUD holográficas estilo AUREX */
+    .hud-card {
+      background: var(--hud-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--hud-border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow:
+        0 10px 30px rgba(2, 6, 23, 0.45),
+        inset 0 0 22px rgba(56, 189, 248, 0.14);
+      position: relative;
+    }
+
+    .hud-card-amber {
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow:
+        0 10px 30px rgba(2, 6, 23, 0.45),
+        inset 0 0 22px rgba(251, 191, 36, 0.12);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* COLUMNA IZQUIERDA */
+    .left-column {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Panel Reparación en curso (Lista + Stepper de puntos) */
+    .task-subtitle {
+      font-size: 0.82rem;
+      color: var(--cyan-bright);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-row {
+      margin-bottom: 10px;
+    }
+
+    .stepper-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stepper-dots {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding: 2px 0;
+    }
+
+    .stepper-line {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 2px;
+      background: rgba(148, 163, 184, 0.35);
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+
+    .stepper-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid rgba(148, 163, 184, 0.6);
+      position: relative;
+      z-index: 1;
+      transition: all 0.25s ease;
+    }
+
+    .stepper-dot.done {
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .stepper-dot.active {
+      background: var(--cyan);
+      border-color: #fff;
+      transform: scale(1.28);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .steps-checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .step-circle {
+      width: 15px;
+      height: 15px;
+      min-width: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(148, 163, 184, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+    }
+
+    .step-item.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .step-item.active .step-circle {
+      border-color: var(--cyan);
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .step-item.done {
+      color: #86efac;
+    }
+
+    .step-item.done .step-circle {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.25);
+      color: var(--green);
+    }
+
+    /* Panel inferior izquierdo: Vista previa técnica de acción */
+    .action-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+    }
+
+    .preview-thumb {
+      width: 78px;
+      height: 62px;
+      min-width: 78px;
+      border-radius: 10px;
+      background: radial-gradient(circle at center, #0f172a, #020617);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px dashed var(--cyan);
+      animation: spinSlow 4s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .preview-icon {
+      font-size: 1.6rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .preview-text {
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #f1f5f9;
+    }
+
+    .preview-text strong {
+      display: block;
+      color: var(--cyan-bright);
+      margin-bottom: 2px;
+    }
+
+    /* COLUMNA DERECHA */
+    .right-column {
+      grid-column: 3;
+      grid-row: 2 / span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .precaution-text {
+      font-size: 0.78rem;
+      color: #fef3c7;
+      line-height: 1.4;
+    }
+
+    .precaution-list {
+      list-style: none;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.74rem;
+      color: #fde68a;
+    }
+
+    /* Inventario / Material necesario interactivo */
+    .tools-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .tool-slot {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      border-radius: 11px;
+      padding: 8px 8px;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .tool-slot:hover {
+      border-color: var(--cyan);
+      background: rgba(14, 165, 233, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .tool-slot.selected {
+      background: rgba(14, 165, 233, 0.32);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+
+    .tool-slot.pulse-needed {
+      animation: needPulse 0.85s ease 2;
+      border-color: var(--amber);
+    }
+
+    @keyframes needPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+      50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.9); }
+    }
+
+    .tool-emoji { font-size: 1.2rem; }
+    .tool-label { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+    .tool-hint { font-size: 0.65rem; color: #cbd5e1; line-height: 1.2; }
+
+    /* Panel Guía / Estado + Consejo */
+    .guide-status-box {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .guide-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      margin-bottom: 5px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .tip-feedback {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: #e0f2fe;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .tip-feedback.warn {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fef3c7;
+    }
+
+    .tip-feedback.ok {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #dcfce7;
+    }
+
+    /* Barra inferior central estilo pill */
+    .hud-bottom-bar {
+      grid-column: 2;
+      grid-row: 3;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 4px;
+    }
+
+    .bottom-pill-nav {
+      background: var(--hud-glass-strong);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--hud-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 26px rgba(2, 6, 23, 0.6);
+    }
+
+    .pill-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      background: var(--cyan);
+      color: #020617;
+    }
+
+    .pill-counter {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Etiqueta holográfica 3D proyectada sobre la escena */
+    #ar-floating-label {
+      position: fixed;
+      z-index: 6;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ar-label-box {
+      background: rgba(8, 25, 54, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+      white-space: nowrap;
+    }
+
+    .ar-label-stem {
+      width: 2px;
+      height: 26px;
+      background: linear-gradient(180deg, var(--cyan), rgba(56, 189, 248, 0.2));
+    }
+
+    .ar-label-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Banner final */
+    #victory-modal {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(6, 78, 59, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--green);
+      border-radius: 14px;
+      padding: 10px 18px;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 0 32px rgba(74, 222, 128, 0.45);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1050px) {
+      .hud-overlay {
+        grid-template-columns: 260px 1fr 260px;
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hud-overlay {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        overflow-y: auto;
+      }
+      .hud-brand-corner { grid-column: 1; grid-row: 1; }
+      .hud-status-corner { grid-column: 2; grid-row: 1; }
+      .hud-top-center { grid-column: 1 / span 2; grid-row: 2; }
+      .left-column { grid-column: 1; grid-row: 3; }
+      .right-column { grid-column: 2; grid-row: 3; }
+      .hud-bottom-bar { grid-column: 1 / span 2; grid-row: 4; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div class="visor-bezel"></div>
+
+  <!-- ETIQUETA AR PROYECTADA SOBRE EL COMPONENTE 3D ACTIVO -->
+  <div id="ar-floating-label">
+    <div class="ar-label-box" id="ar-label-text">Conector CPU_FAN</div>
+    <div class="ar-label-stem"></div>
+    <div class="ar-label-dot"></div>
+  </div>
+
+  <!-- AVISO DE FINALIZACIÓN -->
+  <div id="victory-modal">
+    <span>✅ <strong>¡Reparación completada como un técnico profesional!</strong> CPU a 52 °C.</span>
+    <button class="pill-btn" onclick="resetWorkbench()">🔄 Repetir Práctica</button>
+  </div>
+
+  <!-- INTERFAZ HUD FLOTANTE TRANSLÚCIDA -->
+  <div class="hud-overlay">
+
+    <!-- MARCA AUREX ARRIBA IZQUIERDA -->
+    <div class="hud-brand-corner hud-interactive">
+      <div class="aurex-logo-mark">
+        <svg viewBox="0 0 40 40" width="36" height="36">
+          <polygon points="20,4 36,34 27,34 20,20 13,34 4,34" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>AUREX</h1>
+        <span>Aprèn. Repara. Avança.</span>
+      </div>
+    </div>
+
+    <!-- CONTROLES DE CÁMARA Y WEBXR ARRIBA CENTRO -->
+    <div class="hud-top-center hud-interactive">
+      <button class="visor-chip btn-top" onclick="setCameraPreset('overview')">🖥️ Vista Taller</button>
+      <button class="visor-chip btn-top" onclick="setCameraPreset('cpu')">🔍 Zoom CPU</button>
+      <button class="visor-chip btn-top" onclick="setCameraPreset('cable')">🔌 Vista Conector</button>
+      <button class="visor-chip btn-top" id="btn-webxr" onclick="toggleWebXR()">🥽 Modo VR (WebXR)</button>
+    </div>
+
+    <!-- TELEMETRÍA DEL VISOR ARRIBA DERECHA -->
+    <div class="hud-status-corner hud-interactive">
+      <div class="visor-chip">
+        <span>🌡️ CPU: <strong id="hud-temp" style="color: var(--red);">94 °C</strong></span>
+        <span>|</span>
+        <span>🔋 96%</span>
+      </div>
+      <a href="apartado4_integracion.html" class="visor-chip btn-top">⬅ Salir a Web</a>
+    </div>
+
+    <!-- COLUMNA IZQUIERDA: REPARACIÓN EN CURSO + VISTA DE ACCIÓN -->
+    <div class="left-column">
+      <section class="hud-card hud-interactive">
+        <div class="card-title">🛠️ Reparación en curso</div>
+        <div class="task-subtitle">🔧 Cambio de Pasta Térmica (Operario Real)</div>
+
+        <div class="stepper-row">
+          <div class="stepper-label">
+            <span>Progreso del proceso</span>
+            <strong id="stepper-text" style="color: var(--cyan-bright);">Paso 1 de 7</strong>
+          </div>
+          <div class="stepper-dots" id="stepper-dots">
+            <div class="stepper-line"></div>
+            <div class="stepper-dot active"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+            <div class="stepper-dot"></div>
+          </div>
+        </div>
+
+        <ul class="steps-checklist" id="steps-checklist">
+          <li class="step-item active" data-step="1"><span class="step-circle"></span><span>Desconectar cable del ventilador</span></li>
+          <li class="step-item" data-step="2"><span class="step-circle"></span><span>Desatornillar el disipador (4)</span></li>
+          <li class="step-item" data-step="3"><span class="step-circle"></span><span>Retirar el disipador</span></li>
+          <li class="step-item" data-step="4"><span class="step-circle"></span><span>Limpiar pasta vieja con alcohol</span></li>
+          <li class="step-item" data-step="5"><span class="step-circle"></span><span>Aplicar nueva pasta térmica</span></li>
+          <li class="step-item" data-step="6"><span class="step-circle"></span><span>Reensamblar el disipador</span></li>
+          <li class="step-item" data-step="7"><span class="step-circle"></span><span>Atornillar y conectar ventilador</span></li>
+        </ul>
+      </section>
+
+      <!-- TARJETA INFERIOR IZQUIERDA: ACCIÓN DIRECTA DEL OPERARIO -->
+      <section class="hud-card action-preview-card hud-interactive">
+        <div class="preview-thumb">
+          <div class="preview-ring"></div>
+          <span class="preview-icon" id="preview-icon">🔌</span>
+        </div>
+        <div class="preview-text">
+          <strong id="preview-step-title">1. Desconecta el cable CPU_FAN</strong>
+          <span id="preview-step-sub">Con Manos Virtuales, haz clic en la clavija amarilla/negra sobre la placa.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLUMNA DERECHA: PRECAUCIONES + HERRAMIENTAS + GUÍA/CONSEJO -->
+    <div class="right-column">
+      <!-- PRECAUCIONES (ARRIBA DERECHA / SEGÚN REFERENCIA VISUAL + SEGURIDAD) -->
+      <section class="hud-card hud-card-amber hud-interactive">
+        <div class="card-title" style="color: var(--amber);">⚠️ Precauciones</div>
+        <p class="precaution-text">
+          <strong>Obligatorio antes de manipular hardware:</strong>
+        </p>
+        <ul class="precaution-list">
+          <li>• Desconecta el equipo de la corriente (220V).</li>
+          <li>• Descarga tu electricidad estática (guantes ESD).</li>
+          <li>• No fuerces tornillos ni pines del zócalo CPU.</li>
+        </ul>
+      </section>
+
+      <!-- MATERIAL NECESARIO / HERRAMIENTAS -->
+      <section class="hud-card hud-interactive">
+        <div class="card-title">🧰 Herramientas / Material</div>
+        <div class="tools-list">
+          <button class="tool-slot selected" id="tool-hands" onclick="selectTool('hands')">
+            <span class="tool-emoji">🧤</span>
+            <span class="tool-label">Manos Virtuales</span>
+            <span class="tool-hint">Cables y disipador</span>
+          </button>
+
+          <button class="tool-slot" id="tool-screwdriver" onclick="selectTool('screwdriver')">
+            <span class="tool-emoji">🪛</span>
+            <span class="tool-label">Destornillador</span>
+            <span class="tool-hint">Punta Phillips PH2</span>
+          </button>
+
+          <button class="tool-slot" id="tool-alcohol" onclick="selectTool('alcohol')">
+            <span class="tool-emoji">🧴</span>
+            <span class="tool-label">Alcohol Isoprop.</span>
+            <span class="tool-hint">Paño de limpieza</span>
+          </button>
+
+          <button class="tool-slot" id="tool-paste" onclick="selectTool('paste')">
+            <span class="tool-emoji">🧪</span>
+            <span class="tool-label">Pasta Térmica</span>
+            <span class="tool-hint">Jeringa térmica</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- GUÍA DE PASO / ESTADO Y CONSEJO -->
+      <section class="hud-card hud-interactive">
+        <div class="card-title">💡 Guía de Paso / Estado</div>
+        <div class="guide-status-box">
+          <div class="guide-row">
+            <span id="status-label">Cable CPU_FAN</span>
+            <strong id="status-value" style="color: var(--cyan-bright);">Conectado</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="status-bar"></div>
+          </div>
+        </div>
+        <div class="tip-feedback" id="tip-feedback">
+          <span>💬</span>
+          <span id="tip-text">Usa tu herramienta en mano directamente sobre el componente iluminado en la mesa 3D.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- BARRA INFERIOR CENTRAL -->
+    <div class="hud-bottom-bar">
+      <div class="bottom-pill-nav hud-interactive">
+        <button class="pill-btn" onclick="resetWorkbench()">🔄 Reiniciar</button>
+        <span class="pill-counter" id="bottom-counter">1 / 7</span>
+        <span style="font-size: 0.72rem; color: var(--cyan-bright);">Clic derecho: rotar cámara • Rueda: zoom</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- THREE.JS PARA ENTORNO 3D + WEBXR -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    if (typeof THREE === "undefined") {
+      document.getElementById("tip-text").textContent = "Error: se requiere conexión para cargar el motor 3D Three.js.";
+    } else {
+      startOperarioVR();
+    }
+
+    function startOperarioVR() {
+      // ================================================================
+      // 1. ESCENA 3D DE TALLER REALISTA + CÁMARA + RENDERIZADOR WEBXR
+      // ================================================================
+      const container = document.getElementById("canvas-container");
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x131b2e);
+      scene.fog = new THREE.FogExp2(0x131b2e, 0.032);
+
+      const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 60);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.xr.enabled = true;
+      container.appendChild(renderer.domElement);
+
+      const cameraRig = new THREE.Group();
+      scene.add(cameraRig);
+      cameraRig.add(camera);
+
+      // Posición inicial inspirada en el ángulo en primera persona sentado frente al escritorio
+      const camTarget = new THREE.Vector3(0.0, 0.28, -0.05);
+      const camSpherical = { theta: 0.06, phi: 0.88, radius: 6.2 };
+      let targetSpherical = { ...camSpherical };
+      let targetLookAt = camTarget.clone();
+
+      function updateCamera() {
+        camSpherical.theta += (targetSpherical.theta - camSpherical.theta) * 0.12;
+        camSpherical.phi += (targetSpherical.phi - camSpherical.phi) * 0.12;
+        camSpherical.radius += (targetSpherical.radius - camSpherical.radius) * 0.12;
+        camTarget.lerp(targetLookAt, 0.12);
+        const sPhi = Math.sin(camSpherical.phi);
+        camera.position.set(
+          camTarget.x + camSpherical.radius * sPhi * Math.sin(camSpherical.theta),
+          camTarget.y + camSpherical.radius * Math.cos(camSpherical.phi),
+          camTarget.z + camSpherical.radius * sPhi * Math.cos(camSpherical.theta)
+        );
+        camera.lookAt(camTarget);
+      }
+      updateCamera();
+
+      window.setCameraPreset = function (preset) {
+        if (preset === "overview") {
+          targetLookAt.set(0.0, 0.28, -0.05);
+          targetSpherical = { theta: 0.06, phi: 0.88, radius: 6.2 };
+        } else if (preset === "cpu") {
+          targetLookAt.set(-0.45, 0.35, -0.15);
+          targetSpherical = { theta: 0.08, phi: 0.65, radius: 3.7 };
+        } else if (preset === "cable") {
+          targetLookAt.set(0.25, 0.32, -1.0);
+          targetSpherical = { theta: 0.3, phi: 0.72, radius: 3.6 };
+        }
+      };
+
+      // Iluminación cálida de habitación + luz técnica fría de la zona de trabajo
+      scene.add(new THREE.AmbientLight(0xe2e8f0, 0.72));
+
+      const deskLampLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
+      deskLampLight.position.set(3.5, 7.5, 4.5);
+      deskLampLight.castShadow = true;
+      deskLampLight.shadow.mapSize.set(2048, 2048);
+      deskLampLight.shadow.camera.left = -6;
+      deskLampLight.shadow.camera.right = 6;
+      deskLampLight.shadow.camera.top = 6;
+      deskLampLight.shadow.camera.bottom = -6;
+      scene.add(deskLampLight);
+
+      const arFillLight = new THREE.PointLight(0x38bdf8, 0.9, 14);
+      arFillLight.position.set(-3.5, 3.2, 1.5);
+      scene.add(arFillLight);
+
+      // ================================================================
+      // 2. TEXTURAS PROCEDURALES (MADERA ESCRITORIO, ALFOMBRILLA ESD, PCB, CPU)
+      // ================================================================
+      function createWoodTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#6e472b";
+        ctx.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 4) {
+          ctx.fillStyle = y % 8 === 0 ? "rgba(60, 34, 16, 0.25)" : "rgba(146, 98, 60, 0.16)";
+          ctx.fillRect(0, y, 512, 3);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2);
+        return tex;
+      }
+
+      function createESDMatTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 512; i += 32) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(8, 8, 496, 496);
+        ctx.fillStyle = "rgba(125, 211, 252, 0.5)";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("ALFOMBRILLA ANTIESTÁTICA ESD", 20, 488);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createPCBTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#063b2f";
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = "#10b981";
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 2;
+        for (let i = 18; i < 495; i += 20) {
+          ctx.beginPath();
+          ctx.moveTo(12, i);
+          ctx.lineTo(150 + (i % 70), i);
+          ctx.lineTo(190 + (i % 70), i + 16);
+          ctx.lineTo(498, i + 16);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "bold 16px monospace";
+        ctx.fillText("AUREX WORKSTATION Z790", 22, 488);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createCPUTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, "#f1f5f9");
+        grad.addColorStop(0.5, "#94a3b8");
+        grad.addColorStop(1, "#cbd5e1");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 7;
+        ctx.strokeRect(8, 8, 240, 240);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 24px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("AUREX CPU", 128, 108);
+        ctx.font = "16px monospace";
+        ctx.fillText("CORE i9-VR", 128, 138);
+        ctx.fillText("LGA-1700", 128, 166);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // ================================================================
+      // 3. ENTORNO DEL TALLER (ESCRITORIO DE MADERA, PARED, PROPS, BANDEJA)
+      // ================================================================
+      const woodenDesk = new THREE.Mesh(
+        new THREE.BoxGeometry(15, 0.35, 8.5),
+        new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 0.72, metalness: 0.05 })
+      );
+      woodenDesk.position.set(0, -0.2, 0);
+      woodenDesk.receiveShadow = true;
+      scene.add(woodenDesk);
+
+      // Pared de fondo del taller y pantalla/estante ambiental
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(18, 8, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+      );
+      backWall.position.set(0, 3.6, -4.3);
+      scene.add(backWall);
+
+      // Vaso de herramientas decorativo en el escritorio (arriba derecha, como en la imagen)
+      const toolCup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.21, 0.55, 20),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+      );
+      toolCup.position.set(3.75, 0.25, -2.55);
+      toolCup.castShadow = true;
+      scene.add(toolCup);
+
+      // Alfombrilla ESD centrada en el escritorio
+      const esdMat = new THREE.Mesh(
+        new THREE.BoxGeometry(7.8, 0.03, 4.9),
+        new THREE.MeshStandardMaterial({ map: createESDMatTexture(), roughness: 0.7 })
+      );
+      esdMat.position.set(0.2, -0.01, 0);
+      esdMat.receiveShadow = true;
+      scene.add(esdMat);
+
+      // Bandeja magnética para tornillos
+      const screwTray = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 0.08, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.25 })
+      );
+      screwTray.position.set(2.85, 0.04, -1.45);
+      screwTray.receiveShadow = true;
+      scene.add(screwTray);
+
+      // Anillo azul en el escritorio donde apoyar el disipador
+      const restZoneRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.68, 0.78, 36),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+      );
+      restZoneRing.rotation.x = -Math.PI / 2;
+      restZoneRing.position.set(2.75, 0.015, 0.65);
+      scene.add(restZoneRing);
+
+      // ================================================================
+      // 4. CHASIS ABIERTO + PLACA BASE + CPU + RAM + DISIPADOR + CABLE
+      // ================================================================
+      const mbGroup = new THREE.Group();
+      mbGroup.position.set(-0.55, 0.08, 0);
+      scene.add(mbGroup);
+
+      // Bandeja metálica de soporte del equipo
+      const chassisTray = new THREE.Mesh(
+        new THREE.BoxGeometry(4.65, 0.08, 4.05),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 })
+      );
+      chassisTray.position.y = -0.02;
+      chassisTray.castShadow = true;
+      chassisTray.receiveShadow = true;
+      mbGroup.add(chassisTray);
+
+      // Placa PCB
+      const pcbMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.35, 0.1, 3.75),
+        new THREE.MeshStandardMaterial({ map: createPCBTexture(), roughness: 0.5, metalness: 0.15 })
+      );
+      pcbMesh.position.y = 0.06;
+      pcbMesh.castShadow = true;
+      pcbMesh.receiveShadow = true;
+      mbGroup.add(pcbMesh);
+
+      // VRM Heatsinks, Chipset, PCIe, CMOS
+      const metalDark = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.3 });
+      const vrmL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 2.1), metalDark);
+      vrmL.position.set(-1.72, 0.28, -0.35);
+      vrmL.castShadow = true;
+      const vrmT = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.32, 0.4), metalDark);
+      vrmT.position.set(-0.35, 0.26, -1.48);
+      vrmT.castShadow = true;
+      const chipset = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.18, 0.85), metalDark);
+      chipset.position.set(1.22, 0.2, 1.12);
+      const pcie = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85 }));
+      pcie.position.set(-0.45, 0.17, 1.12);
+      const cmos = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9 }));
+      cmos.position.set(-1.55, 0.13, 1.42);
+      mbGroup.add(vrmL, vrmT, chipset, pcie, cmos);
+
+      // 4 Ranuras y Módulos de RAM
+      const ramGroup = new THREE.Group();
+      ramGroup.position.set(1.26, 0.11, -0.35);
+      mbGroup.add(ramGroup);
+      for (let i = 0; i < 4; i++) {
+        const slot = new THREE.Mesh(
+          new THREE.BoxGeometry(0.09, 0.12, 1.85),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a })
+        );
+        slot.position.set((i - 1.5) * 0.19, 0.05, 0);
+        ramGroup.add(slot);
+        if (i === 1 || i === 3) {
+          const stick = new THREE.Mesh(
+            new THREE.BoxGeometry(0.075, 0.52, 1.78),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.72, roughness: 0.3 })
+          );
+          stick.position.set((i - 1.5) * 0.19, 0.33, 0);
+          stick.castShadow = true;
+          const led = new THREE.Mesh(
+            new THREE.BoxGeometry(0.08, 0.04, 1.78),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+          );
+          led.position.set((i - 1.5) * 0.19, 0.6, 0);
+          ramGroup.add(stick, led);
+        }
+      }
+
+      // Zócalo CPU + Procesador + Pasta Vieja / Nueva
+      const cpuLocal = new THREE.Vector3(-0.25, 0.11, -0.18);
+      const cpuSocket = new THREE.Mesh(
+        new THREE.BoxGeometry(1.36, 0.08, 1.36),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.4 })
+      );
+      cpuSocket.position.set(cpuLocal.x, 0.13, cpuLocal.z);
+      mbGroup.add(cpuSocket);
+
+      const cpuIHS = new THREE.Mesh(
+        new THREE.BoxGeometry(0.98, 0.07, 0.98),
+        new THREE.MeshStandardMaterial({ map: createCPUTexture(), metalness: 0.78, roughness: 0.25 })
+      );
+      cpuIHS.position.set(cpuLocal.x, 0.2, cpuLocal.z);
+      cpuIHS.castShadow = true;
+      cpuIHS.receiveShadow = true;
+      cpuIHS.userData = { type: "cpu" };
+      mbGroup.add(cpuIHS);
+
+      // Pasta térmica vieja (agrietada)
+      const oldPasteGroup = new THREE.Group();
+      oldPasteGroup.position.set(cpuLocal.x, 0.24, cpuLocal.z);
+      mbGroup.add(oldPasteGroup);
+      const oldPasteMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.95, transparent: true, opacity: 0.92 });
+      [[0, 0, 0.26], [0.15, 0.12, 0.16], [-0.15, 0.12, 0.15], [0.14, -0.14, 0.17], [-0.14, -0.12, 0.14]].forEach(([x, z, r]) => {
+        const blob = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, 0.022, 14), oldPasteMat);
+        blob.position.set(x, 0, z);
+        oldPasteGroup.add(blob);
+      });
+
+      // Pasta térmica nueva (gota brillante)
+      const newPasteDrop = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 24, 18),
+        new THREE.MeshStandardMaterial({ color: 0x60a5fa, metalness: 0.45, roughness: 0.2, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+      );
+      newPasteDrop.scale.set(1, 0.55, 1);
+      newPasteDrop.position.set(cpuLocal.x, 0.25, cpuLocal.z);
+      newPasteDrop.visible = false;
+      mbGroup.add(newPasteDrop);
+
+      // Marco holográfico AR sobre el componente activo (como el cuadrado cian de la imagen)
+      const arHighlightBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.42, 0.56, 1.42),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.65 })
+      );
+      arHighlightBox.position.set(mbGroup.position.x + cpuLocal.x, 0.56, mbGroup.position.z + cpuLocal.z);
+      scene.add(arHighlightBox);
+
+      // Disipador + Ventilador
+      const heatsinkMountedPos = new THREE.Vector3(mbGroup.position.x + cpuLocal.x, 0.3, mbGroup.position.z + cpuLocal.z);
+      const heatsinkRemovedPos = new THREE.Vector3(2.75, 0.04, 0.65);
+
+      const heatsinkGroup = new THREE.Group();
+      heatsinkGroup.position.copy(heatsinkMountedPos);
+      scene.add(heatsinkGroup);
+
+      const hsBase = new THREE.Mesh(
+        new THREE.BoxGeometry(1.36, 0.3, 1.36),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 })
+      );
+      hsBase.position.y = 0.19;
+      hsBase.castShadow = true;
+      hsBase.userData = { type: "heatsink" };
+      heatsinkGroup.add(hsBase);
+
+      for (let f = -3; f <= 3; f++) {
+        const fin = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 0.022, 1.4),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.2 })
+        );
+        fin.position.y = 0.19 + f * 0.038;
+        fin.userData = { type: "heatsink" };
+        heatsinkGroup.add(fin);
+      }
+
+      const fanShroud = new THREE.Mesh(
+        new THREE.BoxGeometry(1.04, 0.13, 1.04),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.35 })
+      );
+      fanShroud.position.y = 0.41;
+      fanShroud.castShadow = true;
+      fanShroud.userData = { type: "heatsink" };
+      heatsinkGroup.add(fanShroud);
+
+      const fanRotor = new THREE.Group();
+      fanRotor.position.y = 0.48;
+      heatsinkGroup.add(fanRotor);
+
+      const fanHub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.06, 20),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7 })
+      );
+      fanHub.userData = { type: "heatsink" };
+      fanRotor.add(fanHub);
+
+      for (let b = 0; b < 7; b++) {
+        const blade = new THREE.Mesh(
+          new THREE.BoxGeometry(0.41, 0.02, 0.095),
+          new THREE.MeshStandardMaterial({ color: 0x475569 })
+        );
+        const ang = (b / 7) * Math.PI * 2;
+        blade.position.set(Math.cos(ang) * 0.28, 0, Math.sin(ang) * 0.28);
+        blade.rotation.y = -ang;
+        blade.rotation.x = 0.35;
+        blade.userData = { type: "heatsink" };
+        fanRotor.add(blade);
+      }
+
+      // 4 Tornillos + orificios luminosos para reensamblaje
+      const screwOffsets = [[-0.59, -0.59], [0.59, -0.59], [-0.59, 0.59], [0.59, 0.59]];
+      const screws = [];
+      const screwHoleMarkers = [];
+
+      screwOffsets.forEach(([sx, sz], idx) => {
+        const holeMarker = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.04, 16),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 })
+        );
+        holeMarker.position.set(sx, 0.36, sz);
+        holeMarker.visible = false;
+        holeMarker.userData = { type: "screw", index: idx };
+        heatsinkGroup.add(holeMarker);
+        screwHoleMarkers.push(holeMarker);
+
+        const sGroup = new THREE.Group();
+        const mountedPos = new THREE.Vector3(heatsinkMountedPos.x + sx, 0.68, heatsinkMountedPos.z + sz);
+        const trayPos = new THREE.Vector3(2.65 + (idx % 2) * 0.36, 0.12, -1.6 + Math.floor(idx / 2) * 0.3);
+
+        const head = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.085, 0.065, 16),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
+        );
+        head.castShadow = true;
+        head.userData = { type: "screw", index: idx };
+        sGroup.add(head);
+
+        const slotA = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.02, 0.024), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+        slotA.position.y = 0.035;
+        slotA.userData = { type: "screw", index: idx };
+        const slotB = slotA.clone();
+        slotB.rotation.y = Math.PI / 2;
+        slotB.userData = { type: "screw", index: idx };
+        sGroup.add(slotA, slotB);
+
+        const hitbox = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.18, 0.25, 12),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitbox.userData = { type: "screw", index: idx };
+        sGroup.add(hitbox);
+
+        sGroup.position.copy(mountedPos);
+        scene.add(sGroup);
+
+        screws.push({ group: sGroup, head, mountedPos, trayPos, removed: false, tightened: false });
+      });
+
+      // Conector CPU_FAN y cable 3D flexible
+      const fanHeader = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.15, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+      );
+      fanHeader.position.set(mbGroup.position.x + 0.55, 0.2, mbGroup.position.z - 1.24);
+      scene.add(fanHeader);
+
+      const cablePlugGroup = new THREE.Group();
+      const plugBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.18), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      plugBody.userData = { type: "cable" };
+      const plugClip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.2), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      plugClip.position.y = 0.08;
+      plugClip.userData = { type: "cable" };
+      const plugHit = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
+      plugHit.userData = { type: "cable" };
+      cablePlugGroup.add(plugBody, plugClip, plugHit);
+
+      const cablePlugConnected = new THREE.Vector3(fanHeader.position.x, 0.31, fanHeader.position.z);
+      const cablePlugDisconnected = new THREE.Vector3(fanHeader.position.x - 0.32, 0.36, fanHeader.position.z + 0.36);
+      cablePlugGroup.position.copy(cablePlugConnected);
+      scene.add(cablePlugGroup);
+
+      let cableMesh = null;
+      const cableMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
+      function rebuildCable() {
+        if (cableMesh) {
+          scene.remove(cableMesh);
+          cableMesh.geometry.dispose();
+        }
+        const p1 = new THREE.Vector3(heatsinkGroup.position.x + 0.42, heatsinkGroup.position.y + 0.4, heatsinkGroup.position.z - 0.42);
+        const p2 = cablePlugGroup.position.clone();
+        const mid = p1.clone().lerp(p2, 0.5);
+        mid.y += 0.28;
+        cableMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p1, mid, p2), 18, 0.03, 8, false), cableMat);
+        cableMesh.castShadow = true;
+        scene.add(cableMesh);
+      }
+      rebuildCable();
+
+      // ================================================================
+      // 5. HERRAMIENTAS 3D EN MANO DEL OPERARIO (SIGUEN AL PUNTERO Y SE ANIMAN)
+      // ================================================================
+      const handToolContainer = new THREE.Group();
+      scene.add(handToolContainer);
+
+      // 5.1 Destornillador 3D (Mango azul/translúcido + varilla cromada + anillo de giro AR)
+      const toolScrewdriver3D = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.72, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+      shaft.position.y = 0.38;
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.55, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.2 }));
+      handle.position.y = 0.98;
+      const handleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
+      handleCap.position.y = 1.28;
+      const spinRing = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.21, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+      spinRing.rotation.x = -Math.PI / 2;
+      spinRing.position.y = 0.05;
+      toolScrewdriver3D.add(shaft, handle, handleCap, spinRing);
+      handToolContainer.add(toolScrewdriver3D);
+
+      // 5.2 Paño con alcohol isopropílico 3D
+      const toolAlcohol3D = new THREE.Group();
+      const clothMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.28), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.9 }));
+      clothMesh.position.y = 0.04;
+      const bottleMini = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 }));
+      bottleMini.position.set(0.18, 0.22, -0.1);
+      toolAlcohol3D.add(clothMesh, bottleMini);
+      handToolContainer.add(toolAlcohol3D);
+
+      // 5.3 Jeringa / Tubo de pasta térmica 3D
+      const toolPaste3D = new THREE.Group();
+      const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+      nozzle.rotation.x = Math.PI;
+      nozzle.position.y = 0.14;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.55, 16), new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.25, roughness: 0.35 }));
+      barrel.position.y = 0.52;
+      const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      plunger.position.y = 0.92;
+      toolPaste3D.add(nozzle, barrel, plunger);
+      toolPaste3D.rotation.z = -0.25;
+      handToolContainer.add(toolPaste3D);
+
+      // 5.4 Guante / Mano virtual ESD 3D
+      const toolHands3D = new THREE.Group();
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.26), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 }));
+      palm.position.y = 0.14;
+      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.14), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      cuff.position.set(0, 0.14, 0.18);
+      toolHands3D.add(palm, cuff);
+      for (let f = -1.5; f <= 1.5; f += 1) {
+        const finger = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.06, 0.16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5 }));
+        finger.position.set(f * 0.055, 0.13, -0.18);
+        toolHands3D.add(finger);
+      }
+      handToolContainer.add(toolHands3D);
+
+      function sync3DHandToolMesh() {
+        toolHands3D.visible = state.selectedTool === "hands";
+        toolScrewdriver3D.visible = state.selectedTool === "screwdriver";
+        toolAlcohol3D.visible = state.selectedTool === "alcohol";
+        toolPaste3D.visible = state.selectedTool === "paste";
+      }
+
+      // ================================================================
+      // 6. ESTADO DE LOS 7 PASOS INTERACTIVOS DEL OPERARIO
+      // ================================================================
+      const state = {
+        step: 1,
+        selectedTool: "hands",
+        cableConnected: true,
+        heatsinkMounted: true,
+        cleanProgress: 0,
+        newPasteApplied: false,
+        fanSpinning: false,
+        draggingHeatsink: false,
+        rubbingCPU: false,
+        lastRubPoint: null,
+        toolAnimTimer: 0,
+        completed: false
+      };
+
+      const stepInfo = {
+        1: {
+          arLabel: "Conector CPU_FAN",
+          icon: "🔌",
+          shortTitle: "1. Desconecta el cable CPU_FAN",
+          shortSub: "Con Manos Virtuales, haz clic en la clavija amarilla/negra sobre la placa.",
+          statusLabel: "Cable CPU_FAN",
+          statusVal: () => (state.cableConnected ? "Conectado" : "Desconectado"),
+          pct: () => (state.cableConnected ? 0 : 100)
+        },
+        2: {
+          arLabel: "Tornillos del Disipador",
+          icon: "🪛",
+          shortTitle: "2. Desatornilla las 4 esquinas",
+          shortSub: "Selecciona el Destornillador y haz clic en los 4 tornillos uno por uno.",
+          statusLabel: "Tornillos retirados",
+          statusVal: () => `${screws.filter(s => s.removed).length} / 4`,
+          pct: () => (screws.filter(s => s.removed).length / 4) * 100
+        },
+        3: {
+          arLabel: "Disipador de Calor",
+          icon: "🧤",
+          shortTitle: "3. Levanta y aparta el disipador",
+          shortSub: "Con Manos Virtuales, arrastra el disipador hacia el anillo azul derecho.",
+          statusLabel: "Disipador",
+          statusVal: () => (state.heatsinkMounted ? "Montado" : "Retirado"),
+          pct: () => (state.heatsinkMounted ? 0 : 100)
+        },
+        4: {
+          arLabel: "Pasta Térmica Antigua",
+          icon: "🧴",
+          shortTitle: "4. Limpia el procesador con alcohol",
+          shortSub: "Elige Alcohol Isopropílico, mantén pulsado y frota sobre el procesador.",
+          statusLabel: "Limpieza de superficie",
+          statusVal: () => `${Math.round(state.cleanProgress)}%`,
+          pct: () => state.cleanProgress
+        },
+        5: {
+          arLabel: "Centro del Procesador",
+          icon: "🧪",
+          shortTitle: "5. Aplica una gota de pasta nueva",
+          shortSub: "Selecciona Pasta Térmica y haz clic en el centro del procesador limpio.",
+          statusLabel: "Pasta térmica nueva",
+          statusVal: () => (state.newPasteApplied ? "Aplicada" : "Pendiente"),
+          pct: () => (state.newPasteApplied ? 100 : 0)
+        },
+        6: {
+          arLabel: "Zócalo CPU (Reensamblar)",
+          icon: "🧤",
+          shortTitle: "6. Coloca de nuevo el disipador",
+          shortSub: "Con Manos Virtuales, arrastra o pulsa el disipador para devolverlo sobre la CPU.",
+          statusLabel: "Posición disipador",
+          statusVal: () => (state.heatsinkMounted ? "Colocado" : "En mesa"),
+          pct: () => (state.heatsinkMounted ? 100 : 0)
+        },
+        7: {
+          arLabel: "Tornillos + Cable CPU_FAN",
+          icon: "🪛",
+          shortTitle: "7. Atornilla y reconecta el cable",
+          shortSub: "Usa el Destornillador en los 4 tornillos y Manos Virtuales para el cable.",
+          statusLabel: "Fijación y conexión",
+          statusVal: () => `${screws.filter(s => s.tightened).length}/4 tornillos • ${state.cableConnected ? "Cable OK" : "Cable Pend."}`,
+          pct: () => ((screws.filter(s => s.tightened).length + (state.cableConnected ? 1 : 0)) / 5) * 100
+        }
+      };
+
+      window.selectTool = function (toolId) {
+        state.selectedTool = toolId;
+        document.querySelectorAll(".tool-slot").forEach(b => b.classList.remove("selected"));
+        const btn = document.getElementById("tool-" + toolId);
+        if (btn) btn.classList.add("selected");
+        sync3DHandToolMesh();
+      };
+
+      function showTip(msg, mode = "info", pulseTool = null) {
+        const box = document.getElementById("tip-feedback");
+        document.getElementById("tip-text").textContent = msg;
+        box.className = "tip-feedback" + (mode === "warn" ? " warn" : mode === "ok" ? " ok" : "");
+        if (pulseTool) {
+          const btn = document.getElementById("tool-" + pulseTool);
+          if (btn) {
+            btn.classList.remove("pulse-needed");
+            void btn.offsetWidth;
+            btn.classList.add("pulse-needed");
+          }
+        }
+      }
+
+      function refreshUI() {
+        const info = stepInfo[state.step];
+        document.getElementById("stepper-text").textContent = `Paso ${state.step} de 7`;
+        document.getElementById("bottom-counter").textContent = `${state.step} / 7`;
+        document.getElementById("ar-label-text").textContent = state.completed ? "¡CPU Optimizada! (52 °C)" : info.arLabel;
+        document.getElementById("preview-icon").textContent = info.icon;
+        document.getElementById("preview-step-title").textContent = info.shortTitle;
+        document.getElementById("preview-step-sub").textContent = info.shortSub;
+        document.getElementById("status-label").textContent = info.statusLabel;
+        document.getElementById("status-value").textContent = info.statusVal();
+        document.getElementById("status-bar").style.width = `${info.pct()}%`;
+
+        // Actualizar stepper dots & lista izquierda
+        const dots = document.querySelectorAll("#stepper-dots .stepper-dot");
+        dots.forEach((d, idx) => {
+          d.classList.remove("active", "done");
+          if (state.completed || idx + 1 < state.step) d.classList.add("done");
+          else if (idx + 1 === state.step) d.classList.add("active");
+        });
+
+        const items = document.querySelectorAll("#steps-checklist .step-item");
+        items.forEach((li, idx) => {
+          li.classList.remove("active", "done");
+          const circle = li.querySelector(".step-circle");
+          if (state.completed || idx + 1 < state.step) {
+            li.classList.add("done");
+            circle.textContent = "✓";
+          } else if (idx + 1 === state.step) {
+            li.classList.add("active");
+            circle.textContent = "";
+          } else {
+            circle.textContent = "";
+          }
+        });
+
+        const tempEl = document.getElementById("hud-temp");
+        if (state.completed) {
+          tempEl.textContent = "52 °C";
+          tempEl.style.color = "#4ade80";
+        } else if (state.step >= 5) {
+          tempEl.textContent = "66 °C";
+          tempEl.style.color = "#38bdf8";
+        } else {
+          tempEl.textContent = "94 °C";
+          tempEl.style.color = "#f87171";
+        }
+      }
+
+      function advanceCheck() {
+        if (state.step === 1 && !state.cableConnected) {
+          state.step = 2;
+          showTip("¡Bien! Cable desconectado. Ahora toma el Destornillador y retira los 4 tornillos.", "ok");
+        } else if (state.step === 2 && screws.every(s => s.removed)) {
+          state.step = 3;
+          showTip("¡Perfecto! Tornillos en bandeja. Toma Manos Virtuales y aparta el disipador.", "ok");
+        } else if (state.step === 3 && !state.heatsinkMounted) {
+          state.step = 4;
+          showTip("Disipador retirado. Selecciona Alcohol Isopropílico y frota sobre la pasta vieja.", "ok");
+        } else if (state.step === 4 && state.cleanProgress >= 100) {
+          state.step = 5;
+          showTip("Procesador limpio. Selecciona Pasta Térmica y haz clic en el centro de la CPU.", "ok");
+        } else if (state.step === 5 && state.newPasteApplied) {
+          state.step = 6;
+          showTip("Gota aplicada. Con Manos Virtuales vuelve a colocar el disipador sobre la CPU.", "ok");
+        } else if (state.step === 6 && state.heatsinkMounted) {
+          state.step = 7;
+          screwHoleMarkers.forEach(m => m.visible = true);
+          showTip("Disipador alineado. Atornilla las 4 esquinas y vuelve a conectar el cable CPU_FAN.", "ok");
+        } else if (state.step === 7 && screws.every(s => s.tightened) && state.cableConnected && !state.completed) {
+          state.completed = true;
+          state.fanSpinning = true;
+          document.getElementById("victory-modal").style.display = "flex";
+          showTip("🏆 ¡Mantenimiento completado con éxito! El ventilador ya refrigera la CPU.", "ok");
+        }
+        refreshUI();
+      }
+
+      window.resetWorkbench = function () {
+        state.step = 1;
+        state.cableConnected = true;
+        state.heatsinkMounted = true;
+        state.cleanProgress = 0;
+        state.newPasteApplied = false;
+        state.fanSpinning = false;
+        state.draggingHeatsink = false;
+        state.rubbingCPU = false;
+        state.completed = false;
+
+        cablePlugGroup.position.copy(cablePlugConnected);
+        heatsinkGroup.position.copy(heatsinkMountedPos);
+        oldPasteGroup.visible = true;
+        oldPasteMat.opacity = 0.92;
+        oldPasteGroup.scale.set(1, 1, 1);
+        newPasteDrop.visible = false;
+        newPasteDrop.scale.set(1, 0.55, 1);
+        document.getElementById("victory-modal").style.display = "none";
+
+        screws.forEach((s, idx) => {
+          s.removed = false;
+          s.tightened = false;
+          s.group.position.copy(s.mountedPos);
+          s.group.rotation.y = 0;
+          s.head.material.color.setHex(0xe2e8f0);
+          screwHoleMarkers[idx].visible = false;
+        });
+
+        rebuildCable();
+        selectTool("hands");
+        showTip("Usa tus Manos Virtuales directamente sobre la clavija CPU_FAN iluminada.", "info");
+        refreshUI();
+      };
+
+      // ================================================================
+      // 7. INTERACCIÓN 3D DIRECTA + SEGUIMIENTO DE HERRAMIENTA EN MANO
+      // ================================================================
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const workPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.35);
+      const planeHit = new THREE.Vector3();
+
+      let orbiting = false;
+      let prevPointer = { x: 0, y: 0 };
+
+      function getInteractiveTargets() {
+        const list = [cablePlugGroup, heatsinkGroup, cpuIHS];
+        screws.forEach(s => list.push(s.group));
+        return list;
+      }
+
+      function interactWithHit(obj, point) {
+        const type = obj.userData.type;
+        state.toolAnimTimer = 0.45;
+
+        if (type === "cable") {
+          if (state.step === 1 && state.cableConnected) {
+            if (state.selectedTool !== "hands") {
+              showTip("Selecciona Manos Virtuales en el panel derecho para desconectar el cable.", "warn", "hands");
+              return;
+            }
+            state.cableConnected = false;
+            cablePlugGroup.position.copy(cablePlugDisconnected);
+            rebuildCable();
+            advanceCheck();
+            return;
+          }
+          if (state.step === 7 && !state.cableConnected) {
+            if (state.selectedTool !== "hands") {
+              showTip("Cambia a Manos Virtuales para conectar el cable del ventilador.", "warn", "hands");
+              return;
+            }
+            if (!screws.every(s => s.tightened)) {
+              showTip("Falta apretar los 4 tornillos con el Destornillador antes de conectar el ventilador.", "warn", "screwdriver");
+              return;
+            }
+            state.cableConnected = true;
+            cablePlugGroup.position.copy(cablePlugConnected);
+            rebuildCable();
+            advanceCheck();
+            return;
+          }
+        }
+
+        if (type === "screw") {
+          const s = screws[obj.userData.index];
+          if (state.step === 2 && !s.removed) {
+            if (state.selectedTool !== "screwdriver") {
+              showTip("Selecciona el Destornillador para retirar este tornillo.", "warn", "screwdriver");
+              return;
+            }
+            s.removed = true;
+            s.group.position.copy(s.trayPos);
+            s.group.rotation.y = Math.PI * 3;
+            showTip(`Tornillo ${obj.userData.index + 1} retirado a la bandeja magnética.`, "info");
+            refreshUI();
+            advanceCheck();
+            return;
+          }
+          if (state.step === 7 && s.removed && !s.tightened) {
+            if (state.selectedTool !== "screwdriver") {
+              showTip("Selecciona el Destornillador para atornillar las 4 esquinas.", "warn", "screwdriver");
+              return;
+            }
+            s.tightened = true;
+            s.group.position.copy(s.mountedPos);
+            s.head.material.color.setHex(0x4ade80);
+            screwHoleMarkers[obj.userData.index].visible = false;
+            showTip(`Tornillo ${obj.userData.index + 1} fijado correctamente.`, "info");
+            refreshUI();
+            advanceCheck();
+            return;
+          }
+        }
+
+        if (type === "heatsink") {
+          if (state.step === 3 && state.heatsinkMounted) {
+            if (state.selectedTool !== "hands") {
+              showTip("Usa Manos Virtuales para levantar el disipador.", "warn", "hands");
+              return;
+            }
+            state.draggingHeatsink = true;
+            showTip("Arrastra o suelta sobre el círculo azul de la derecha...", "info");
+            return;
+          }
+          if (state.step === 6 && !state.heatsinkMounted) {
+            if (state.selectedTool !== "hands") {
+              showTip("Usa Manos Virtuales para volver a colocar el disipador.", "warn", "hands");
+              return;
+            }
+            state.draggingHeatsink = true;
+            showTip("Arrastra hacia el zócalo de la CPU para reensamblar...", "info");
+            return;
+          }
+        }
+
+        if (type === "cpu") {
+          if (state.step === 4 && !state.heatsinkMounted && state.cleanProgress < 100) {
+            if (state.selectedTool !== "alcohol") {
+              showTip("Selecciona Alcohol Isopropílico para limpiar la pasta antigua.", "warn", "alcohol");
+              return;
+            }
+            state.rubbingCPU = true;
+            state.lastRubPoint = point.clone();
+            return;
+          }
+          if (state.step === 5 && !state.newPasteApplied) {
+            if (state.selectedTool !== "paste") {
+              showTip("Selecciona Pasta Térmica y haz clic en el centro de la CPU.", "warn", "paste");
+              return;
+            }
+            state.newPasteApplied = true;
+            newPasteDrop.visible = true;
+            advanceCheck();
+            return;
+          }
+        }
+      }
+
+      renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
+
+      renderer.domElement.addEventListener("pointerdown", e => {
+        if (e.button === 2 || e.shiftKey) {
+          orbiting = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+          return;
+        }
+        if (e.button !== 0) return;
+
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+
+        const hits = raycaster.intersectObjects(getInteractiveTargets(), true);
+        if (hits.length > 0) {
+          interactWithHit(hits[0].object, hits[0].point);
+        } else {
+          orbiting = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+        }
+      });
+
+      window.addEventListener("pointermove", e => {
+        if (orbiting) {
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          prevPointer = { x: e.clientX, y: e.clientY };
+          targetSpherical.theta -= dx * 0.006;
+          targetSpherical.phi = Math.max(0.35, Math.min(1.36, targetSpherical.phi - dy * 0.006));
+          return;
+        }
+
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+
+        // Posicionar la herramienta 3D activa exactamente donde apunta el operario en el taller
+        if (raycaster.ray.intersectPlane(workPlane, planeHit)) {
+          handToolContainer.visible = true;
+          handToolContainer.position.set(
+            Math.max(-3.8, Math.min(4.0, planeHit.x)),
+            state.rubbingCPU ? 0.25 : 0.62,
+            Math.max(-2.6, Math.min(2.6, planeHit.z))
+          );
+        }
+
+        if (state.draggingHeatsink) {
+          if (raycaster.ray.intersectPlane(workPlane, planeHit)) {
+            heatsinkGroup.position.set(
+              Math.max(-2.2, Math.min(3.3, planeHit.x)),
+              0.42,
+              Math.max(-1.8, Math.min(1.8, planeHit.z))
+            );
+            rebuildCable();
+          }
+          return;
+        }
+
+        if (state.rubbingCPU && state.step === 4) {
+          const cpuHits = raycaster.intersectObject(cpuIHS, false);
+          if (cpuHits.length > 0) {
+            const p = cpuHits[0].point;
+            handToolContainer.position.set(p.x, 0.28, p.z);
+            if (state.lastRubPoint) {
+              const d = p.distanceTo(state.lastRubPoint);
+              if (d > 0.01) {
+                state.cleanProgress = Math.min(100, state.cleanProgress + d * 68);
+                oldPasteMat.opacity = Math.max(0, 0.92 * (1 - state.cleanProgress / 100));
+                oldPasteGroup.scale.setScalar(Math.max(0.2, 1 - state.cleanProgress / 130));
+                refreshUI();
+                if (state.cleanProgress >= 100) {
+                  oldPasteGroup.visible = false;
+                  state.rubbingCPU = false;
+                  advanceCheck();
+                }
+              }
+            }
+            state.lastRubPoint = p.clone();
+          }
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        orbiting = false;
+        state.rubbingCPU = false;
+        if (state.draggingHeatsink) {
+          state.draggingHeatsink = false;
+          if (state.step === 3 && state.heatsinkMounted) {
+            heatsinkGroup.position.copy(heatsinkRemovedPos);
+            state.heatsinkMounted = false;
+            rebuildCable();
+            advanceCheck();
+          } else if (state.step === 6 && !state.heatsinkMounted) {
+            heatsinkGroup.position.copy(heatsinkMountedPos);
+            state.heatsinkMounted = true;
+            newPasteDrop.scale.set(1.8, 0.25, 1.8);
+            rebuildCable();
+            advanceCheck();
+          }
+        }
+      });
+
+      renderer.domElement.addEventListener("wheel", e => {
+        e.preventDefault();
+        targetSpherical.radius = Math.max(3.0, Math.min(10.5, targetSpherical.radius + e.deltaY * 0.0045));
+      }, { passive: false });
+
+      // ================================================================
+      // 8. WEBXR CONTROLADORES VR
+      // ================================================================
+      let xrSession = null;
+      for (let i = 0; i < 2; i++) {
+        const ctrl = renderer.xr.getController(i);
+        ctrl.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -5)]),
+          new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+        ));
+        ctrl.addEventListener("selectstart", () => {
+          const mat = new THREE.Matrix4().identity().extractRotation(ctrl.matrixWorld);
+          raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+          raycaster.ray.direction.set(0, 0, -1).applyMatrix4(mat);
+          const hits = raycaster.intersectObjects(getInteractiveTargets(), true);
+          if (hits.length > 0) {
+            interactWithHit(hits[0].object, hits[0].point);
+            if (state.draggingHeatsink) {
+              state.draggingHeatsink = false;
+              if (state.step === 3) {
+                heatsinkGroup.position.copy(heatsinkRemovedPos);
+                state.heatsinkMounted = false;
+                rebuildCable();
+                advanceCheck();
+              } else if (state.step === 6) {
+                heatsinkGroup.position.copy(heatsinkMountedPos);
+                state.heatsinkMounted = true;
+                rebuildCable();
+                advanceCheck();
+              }
+            }
+            if (state.rubbingCPU && state.step === 4) {
+              state.cleanProgress = Math.min(100, state.cleanProgress + 34);
+              oldPasteMat.opacity = Math.max(0, 0.92 * (1 - state.cleanProgress / 100));
+              if (state.cleanProgress >= 100) {
+                oldPasteGroup.visible = false;
+                state.rubbingCPU = false;
+              }
+              advanceCheck();
+            }
+          }
+        });
+        cameraRig.add(ctrl);
+      }
+
+      window.toggleWebXR = async function () {
+        if (!navigator.xr) {
+          showTip("WebXR no detectado en este navegador. Usa el modo 3D interactivo con ratón/táctil.", "warn");
+          return;
+        }
+        try {
+          if (!xrSession) {
+            const ok = await navigator.xr.isSessionSupported("immersive-vr");
+            if (!ok) {
+              showTip("No hay gafas VR conectadas. Modo 3D interactivo activo.", "warn");
+              return;
+            }
+            xrSession = await navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["local-floor"] });
+            xrSession.addEventListener("end", () => {
+              xrSession = null;
+              cameraRig.position.set(0, 0, 0);
+              document.getElementById("btn-webxr").textContent = "🥽 Modo VR (WebXR)";
+            });
+            cameraRig.position.set(0, 1.3, 3.1);
+            await renderer.xr.setSession(xrSession);
+            document.getElementById("btn-webxr").textContent = "🚪 Salir de VR";
+          } else {
+            await xrSession.end();
+          }
+        } catch (err) {
+          showTip("No se pudo iniciar WebXR: " + err.message, "warn");
+        }
+      };
+
+      // ================================================================
+      // 9. ACTUALIZACIÓN DE PROYECCIÓN AR EN PANTALLA + BUCLE DE RENDER
+      // ================================================================
+      const arLabelEl = document.getElementById("ar-floating-label");
+      const tempVec = new THREE.Vector3();
+      const clock = new THREE.Clock();
+
+      function updateARHighlightAndLabel(t) {
+        if (state.completed) {
+          arHighlightBox.visible = false;
+          tempVec.set(mbGroup.position.x + cpuLocal.x, 0.95, mbGroup.position.z + cpuLocal.z);
+        } else {
+          arHighlightBox.visible = true;
+          arHighlightBox.material.opacity = 0.4 + Math.sin(t * 4.5) * 0.25;
+
+          if (state.step === 1 || (state.step === 7 && screws.every(s => s.tightened) && !state.cableConnected)) {
+            arHighlightBox.scale.set(0.32, 0.5, 0.32);
+            arHighlightBox.position.set(cablePlugGroup.position.x, 0.3, cablePlugGroup.position.z);
+            tempVec.set(cablePlugGroup.position.x, 0.5, cablePlugGroup.position.z);
+          } else if (state.step === 2 || state.step === 7) {
+            const nextScrew = screws.find(s => (state.step === 2 ? !s.removed : !s.tightened));
+            if (nextScrew) {
+              arHighlightBox.scale.set(0.24, 0.36, 0.24);
+              arHighlightBox.position.set(nextScrew.mountedPos.x, 0.68, nextScrew.mountedPos.z);
+              tempVec.set(nextScrew.mountedPos.x, 0.85, nextScrew.mountedPos.z);
+            }
+          } else if (state.step === 3) {
+            arHighlightBox.scale.set(1.02, 1.0, 1.02);
+            arHighlightBox.position.set(heatsinkGroup.position.x, 0.56, heatsinkGroup.position.z);
+            tempVec.set(heatsinkGroup.position.x, 0.95, heatsinkGroup.position.z);
+          } else if (state.step === 4 || state.step === 5) {
+            arHighlightBox.scale.set(0.74, 0.38, 0.74);
+            arHighlightBox.position.set(mbGroup.position.x + cpuLocal.x, 0.32, mbGroup.position.z + cpuLocal.z);
+            tempVec.set(mbGroup.position.x + cpuLocal.x, 0.52, mbGroup.position.z + cpuLocal.z);
+          } else if (state.step === 6) {
+            arHighlightBox.scale.set(1.02, 1.0, 1.02);
+            arHighlightBox.position.set(heatsinkMountedPos.x, 0.56, heatsinkMountedPos.z);
+            tempVec.set(heatsinkMountedPos.x, 0.95, heatsinkMountedPos.z);
+          }
+        }
+
+        // Proyectar punto 3D a coordenadas 2D del HUD para la etiqueta flotante AR
+        if (!renderer.xr.isPresenting) {
+          tempVec.project(camera);
+          const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+          arLabelEl.style.left = `${x}px`;
+          arLabelEl.style.top = `${y}px`;
+          arLabelEl.style.display = tempVec.z < 1 ? "flex" : "none";
+        } else {
+          arLabelEl.style.display = "none";
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      sync3DHandToolMesh();
+      refreshUI();
+
+      renderer.setAnimationLoop(() => {
+        const dt = clock.getDelta();
+        const t = clock.elapsedTime;
+
+        if (!renderer.xr.isPresenting) {
+          updateCamera();
+        }
+        if (state.fanSpinning) {
+          fanRotor.rotation.y += 0.24;
+        }
+        if (state.toolAnimTimer > 0) {
+          state.toolAnimTimer -= dt;
+          toolScrewdriver3D.rotation.y += 0.35;
+          toolScrewdriver3D.position.y = -0.14;
+        } else {
+          toolScrewdriver3D.position.y = 0;
+          spinRing.rotation.z += 0.03;
+        }
+
+        updateARHighlightAndLabel(t);
+        renderer.render(scene, camera);
+      });
+    }
+  </script>
+</body>
+</html>
