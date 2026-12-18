@@ -617,6 +617,33 @@
       .right-column { grid-column: 2; grid-row: 3; }
       .hud-bottom-bar { grid-column: 1 / span 2; grid-row: 4; }
     }
+
+    @media (max-width: 600px) {
+      .hud-overlay {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 8px;
+      }
+      .hud-brand-corner,
+      .hud-status-corner,
+      .hud-top-center,
+      .left-column,
+      .right-column,
+      .hud-bottom-bar {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .hud-status-corner {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .bottom-pill-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 16px;
+        padding: 8px 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -649,7 +676,7 @@
       </div>
       <div class="brand-text">
         <h1>AUREX</h1>
-        <span>Aprèn. Repara. Avança.</span>
+        <span>Aprende. Repara. Avanza.</span>
       </div>
     </div>
 
